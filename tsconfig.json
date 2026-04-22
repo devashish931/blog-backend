@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "es6",
+    "module": "commonjs",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "paths": {
+        "@configs/*":["./src/configs/*"],
+        "@db/*":["./src/db/*"],
+        "@shared/*":["./src/shared/*"],
+        "@middleware/*":["./src/middleware/*"],
+        "@routes/*":["./src/routes/*"],
+        "@validationSchemas/*":["./src/validationSchemas/*"],
+    },
+  }
+}
