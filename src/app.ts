@@ -1,17 +1,17 @@
-import dotenv from "dotenv";
-dotenv.config(); // Load environment variables from .env file
-
-import { PORT } from '@configs/env';
-import connectToDB from '@db/connection';
 import express from 'express';
 
 import { errorMiddleware } from "@middleware/error.middleware";
 import authRouter from "./modules/auth/auth.routes";
+import { verifyJWTToken } from "@middleware/auth.middleware";
+import notesRouter from "./modules/notes/notes.routes";
 
 const app = express();
 
 app.use(express.json())
 app.use("/auth",authRouter)
+
+app.use(verifyJWTToken)
+app.use("/notes",notesRouter)
 
 app.get("/",(req,res)=>{
     res.send("This is a test Notes app")
@@ -20,8 +20,4 @@ app.get("/",(req,res)=>{
 app.use(errorMiddleware)
 
 
-
-app.listen(PORT, async ()=>{
-    await connectToDB();
-    console.log(`Server is running on port ${PORT}`)
-})
+export default app;

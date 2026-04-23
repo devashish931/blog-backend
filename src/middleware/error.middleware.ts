@@ -7,21 +7,24 @@ import {MongoError} from "mongodb"
 export const errorMiddleware:ErrorRequestHandler = (error, req, res, next) => {
     const errorObject = {
         success: false,
-        code: error.code || ErrorTypes.InternalServerError,
         message: error.message || "Internal Server Error",
-        status: error.status || 500,
-        details: {
+        data: {
+            code: error.code || ErrorTypes.InternalServerError,
             errors: error.errors || []
         }
     }
+    let errorStatus = error.status || 500;
 
     const mongoDBError = generateErrorFromMongoDBError(error as MongoError);
     
     if(mongoDBError){
-        errorObject.code = mongoDBError.code;
+        errorObject.data = {
+            ...errorObject.data,
+            code:mongoDBError.code
+        }
         errorObject.message = mongoDBError.message;
-        errorObject.status = mongoDBError.status;
+        errorStatus = mongoDBError.status;
     }
 
-    res.status(errorObject.status).send(errorObject);
+    res.status(errorStatus).send(errorObject);
 }

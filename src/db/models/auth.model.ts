@@ -1,4 +1,4 @@
-import { IUser, IUserMethods } from "@shared/types";
+import { IUser, IUserMethods } from "@shared/types/auth";
 import { Collections } from "../../shared/enums";
 import bcrypt from "bcryptjs";
 import mongoose, {Model, Schema} from "mongoose";

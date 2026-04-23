@@ -1,3 +1,5 @@
+import { RequestHandler } from "express";
+
 export type TRegisterInput = {
   name: string;
   username: string;
