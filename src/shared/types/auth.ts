@@ -21,5 +21,5 @@ export interface IUser {
 }
 
 export interface IUserMethods {
-  isValidPassword: (password: string)=> Promise<boolean>;
+  isValidPassword: (password: string) => Promise<boolean>;
 }

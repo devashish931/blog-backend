@@ -6,18 +6,15 @@
     "rootDir": "./src",
     "strict": true,
     "esModuleInterop": true,
-    "typeRoots": [
-      "./node_modules/@types", 
-      "./src/shared/types"
-    ],
+    "typeRoots": ["./node_modules/@types", "./src/shared/types"],
     "paths": {
-        "@configs/*":["./src/configs/*"],
-        "@db/*":["./src/db/*"],
-        "@shared/*":["./src/shared/*"],
-        "@middleware/*":["./src/middleware/*"],
-        "@routes/*":["./src/routes/*"],
-        "@validationSchemas/*":["./src/validationSchemas/*"],
-    },
+      "@configs/*": ["./src/configs/*"],
+      "@db/*": ["./src/db/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@middleware/*": ["./src/middleware/*"],
+      "@routes/*": ["./src/routes/*"],
+      "@validationSchemas/*": ["./src/validationSchemas/*"]
+    }
   },
   "include": ["src/**/*"]
 }
