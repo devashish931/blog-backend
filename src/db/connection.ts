@@ -1,9 +1,9 @@
-import { DB_CONNECTION_STRING } from "@configs/env";
 import mongoose from "mongoose";
 
 const connectToDB = async () => {
   try {
-    await mongoose.connect(DB_CONNECTION_STRING);
+    const connectionString = process.env.DB_CONNECTION_STRING || "";
+    await mongoose.connect(connectionString);
     console.log("Connected to DB successfully");
   } catch (error) {
     console.error("Error connecting to DB:", error);
