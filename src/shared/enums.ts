@@ -1,6 +1,6 @@
 export enum Collections {
     Users = "users",
-    Notes ="notes",
+    Blogs ="blogs",
 } 
 
 export enum ErrorTypes {

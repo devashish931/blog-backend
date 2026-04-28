@@ -1,4 +1,4 @@
-export interface INote {
+export interface IBlog {
     title: string,
     content: string,
     createdAt: string,

@@ -1,12 +1,14 @@
 {
-  "name": "test-notes",
+  "name": "test-blogs",
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "cross-env NODE_ENV=test jest --testTimeout=5000",
     "start": "tsc && tsc-alias && node dist/server.ts",
     "dev": "nodemon --exec \"ts-node --files -r tsconfig-paths/register\" src/server.ts",
-    "gen-jwt-secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
+    "gen-jwt-secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+    "prettier:check-all": "prettier . --check",
+    "prettier:write-all": "prettier . --write"
   },
   "author": "",
   "license": "ISC",
@@ -25,8 +27,13 @@
     "@types/mongodb": "^4.0.7",
     "@types/mongoose": "^5.11.97",
     "@types/node": "^25.6.0",
+    "@types/supertest": "^7",
+    "cross-env": "^10.1.0",
+    "jest": "^30.3.0",
     "mongodb": "^7.2.0",
     "nodemon": "^3.1.14",
+    "prettier": "^3.8.3",
+    "supertest": "^7.2.2",
     "ts-node": "^10.9.2",
     "tsc-alias": "^1.8.16",
     "tsconfig-paths": "^4.2.0",
