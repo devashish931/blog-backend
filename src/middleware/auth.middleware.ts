@@ -1,12 +1,13 @@
 import { JWT_SECRET } from "@configs/env";
 import { ErrorTypes } from "@shared/enums";
 import { RequestHandler } from "express";
+import { StatusCodes } from "http-status-codes";
 import jwt from "jsonwebtoken";
 
 export const verifyJWTToken: RequestHandler = (req, res, next) => {
   const token = req.headers["authorization"];
   const authError = {
-    status: 401,
+    status: StatusCodes.UNAUTHORIZED,
     code: ErrorTypes.AuthenticationError,
     message: "Unauthorized access",
   };

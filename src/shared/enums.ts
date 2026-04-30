@@ -4,9 +4,10 @@ export enum Collections {
 }
 
 export enum ErrorTypes {
+  MissingFieldError = "MISSING_FIELD_ERROR",
   ValidationError = "VALIDATION_ERROR",
   AuthenticationError = "AUTHENTICATION_ERROR",
   NotFoundError = "NOT_FOUND_ERROR",
   InternalServerError = "INTERNAL_SERVER_ERROR",
-  CONFLICT_ERROR = "CONFLICT_ERROR",
+  ConflictError = "CONFLICT_ERROR",
 }

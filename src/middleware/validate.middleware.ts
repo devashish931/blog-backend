@@ -1,5 +1,6 @@
 import { ErrorTypes } from "../shared/enums";
 import { NextFunction, Request, Response } from "express";
+import { StatusCodes } from "http-status-codes";
 import z from "zod";
 
 const validateData = (schema: z.ZodObject<any>) => {
@@ -12,7 +13,7 @@ const validateData = (schema: z.ZodObject<any>) => {
           message: `${issue.path.join(".")} - ${issue.message}`,
         }));
         return next({
-          status: 400,
+          status: StatusCodes.BAD_REQUEST,
           code: ErrorTypes.ValidationError,
           message: "Invalid data",
           errors,

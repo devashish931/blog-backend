@@ -2925,6 +2925,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"http-status-codes@npm:^2.3.0":
+  version: 2.3.0
+  resolution: "http-status-codes@npm:2.3.0"
+  checksum: 10c0/c2412188929e8eed6623eef468c62d0c3c082919c03e9b74fd79cfd060d11783dba44603e38a3cee52d26563fe32005913eaf6120aa8ba907da1238f3eaad5fe
+  languageName: node
+  linkType: hard
+
 "https-proxy-agent@npm:^7.0.1, https-proxy-agent@npm:^7.0.6":
   version: 7.0.6
   resolution: "https-proxy-agent@npm:7.0.6"
@@ -5174,6 +5181,7 @@ __metadata:
     cross-env: "npm:^10.1.0"
     dotenv: "npm:^17.4.2"
     express: "npm:^5.2.1"
+    http-status-codes: "npm:^2.3.0"
     jest: "npm:^30.3.0"
     jsonwebtoken: "npm:^9.0.3"
     mongodb: "npm:^7.2.0"

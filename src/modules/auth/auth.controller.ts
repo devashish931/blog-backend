@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 
 import { loginUser, registerUser } from "./auth.service";
-import { success } from "zod";
+import { StatusCodes } from "http-status-codes";
 
 export const register = async (
   req: Request,
@@ -10,13 +10,11 @@ export const register = async (
 ) => {
   try {
     await registerUser(req.body);
-    return res
-      .status(201)
-      .json({
-        success: true,
-        data: null,
-        message: "User registered successfully",
-      });
+    return res.status(StatusCodes.CREATED).json({
+      success: true,
+      data: null,
+      message: "User registered successfully",
+    });
   } catch (error) {
     return next(error);
   }
@@ -30,8 +28,8 @@ export const login = async (
   try {
     const user = await loginUser(req.body);
     return res
-      .status(200)
-      .json({ success: true, data: user, message: "Login successful" });
+      .status(StatusCodes.OK)
+      .json({ success: true, data: user, message: "Log in successful" });
   } catch (error) {
     return next(error);
   }

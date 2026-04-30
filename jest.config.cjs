@@ -16,3 +16,5 @@ module.exports = {
   testMatch: ["**/*.test.ts"],
   setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
 };
+
+require("dotenv").config({ path: ".env" });

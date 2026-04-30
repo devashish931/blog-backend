@@ -1,3 +1,4 @@
+import { StatusCodes } from "http-status-codes";
 import { ErrorTypes } from "../shared/enums";
 import { generateErrorFromMongoDBError } from "../shared/utils";
 import { ErrorRequestHandler } from "express";
@@ -12,7 +13,7 @@ export const errorMiddleware: ErrorRequestHandler = (error, req, res, next) => {
       errors: error.errors || [],
     },
   };
-  let errorStatus = error.status || 500;
+  let errorStatus = error.status || StatusCodes.INTERNAL_SERVER_ERROR;
 
   const mongoDBError = generateErrorFromMongoDBError(error as MongoError);
 

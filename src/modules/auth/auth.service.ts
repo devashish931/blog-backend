@@ -3,6 +3,7 @@ import { ErrorTypes } from "../../shared/enums";
 import UsersModel from "@db/models/auth.model";
 import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "@configs/env";
+import { StatusCodes } from "http-status-codes";
 
 export const registerUser = async (data: TRegisterInput) => {
   try {
@@ -10,7 +11,7 @@ export const registerUser = async (data: TRegisterInput) => {
     await user.save();
   } catch (error) {
     throw {
-      status: 500,
+      status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
       message: "Error registering user",
       description: error,
@@ -29,9 +30,9 @@ export const loginUser = async (data: TLoginInput) => {
 
   if (!user || !isPasswordValid) {
     throw {
-      status: 400,
+      status: StatusCodes.UNAUTHORIZED,
       code: ErrorTypes.AuthenticationError,
-      message: "Invalid email or password",
+      message: "Email or password is invalid",
     };
   }
 
@@ -43,7 +44,7 @@ export const loginUser = async (data: TLoginInput) => {
     });
   } catch (error) {
     throw {
-      status: 500,
+      status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
       message: "Internal Server Error",
     };
