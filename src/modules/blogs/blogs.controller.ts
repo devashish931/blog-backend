@@ -1,9 +1,9 @@
-import { RequestHandler } from "express";
-import { getBlogsService, getSingleBlogService } from "./blogs.services";
-import { StatusCodes } from "http-status-codes";
-import { sanitizeQuery } from "@shared/utils";
+import { RequestHandler } from 'express';
+import { getBlogsService, getSingleBlogService } from './blogs.services';
+import { StatusCodes } from 'http-status-codes';
+import { sanitizeQuery } from '@shared/utils';
 
-export const getBlogs: RequestHandler = async (req, res, next) => {
+export const getBlogListController: RequestHandler = async (req, res, next) => {
   try {
     const options = req.query || {};
 
@@ -11,7 +11,7 @@ export const getBlogs: RequestHandler = async (req, res, next) => {
     if (!blogs.length)
       return res
         .status(StatusCodes.NOT_FOUND)
-        .json({ success: false, data: [], message: "Blogs not found" });
+        .json({ success: false, data: [], message: 'Blogs not found' });
     const transformedBlogs = blogs.map(({ title, content, status, slug }) => ({
       title,
       content,
@@ -26,20 +26,24 @@ export const getBlogs: RequestHandler = async (req, res, next) => {
   }
 };
 
-export const getSingleBlog: RequestHandler = async (req, res, next) => {
+export const getSingleBlogController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
   try {
-    const slugParam = req.params["slug"];
+    const slugParam = req.params['slug'] as string;
 
     if (!slugParam)
       return res
         .status(StatusCodes.BAD_REQUEST)
         .json({ success: false, data: null, message: "Slug isn't provided" });
-    const blog = await getSingleBlogService(slugParam as string);
+    const blog = await getSingleBlogService(slugParam);
 
     if (!blog)
       return res
         .status(StatusCodes.NOT_FOUND)
-        .json({ success: false, data: null, message: "Blog not found" });
+        .json({ success: false, data: null, message: 'Blog not found' });
     const { _id, __v, ...restBlog } = blog?.toObject() || {};
     return res.status(StatusCodes.OK).json({ success: true, data: restBlog });
   } catch (error) {

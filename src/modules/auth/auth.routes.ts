@@ -1,18 +1,18 @@
-import express, { Router } from "express";
-import validateData from "@middleware/validate.middleware";
+import express, { Router } from 'express';
+import validateData from '@middleware/validate.middleware';
 import {
   LoginValidationSchema,
   RegistrationValidationSchema,
-} from "./auth.schema";
-import { login, register } from "./auth.controller";
+} from './auth.schema';
+import { loginController, registerController } from './auth.controller';
 
 const authRouter = express.Router();
 
-authRouter.post("/login", validateData(LoginValidationSchema), login);
+authRouter.post('/login', validateData(LoginValidationSchema), loginController);
 authRouter.post(
-  "/register",
+  '/register',
   validateData(RegistrationValidationSchema),
-  register,
+  registerController,
 );
 
 export default authRouter;

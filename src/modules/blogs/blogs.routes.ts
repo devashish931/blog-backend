@@ -1,9 +1,12 @@
-import { Router } from "express";
-import { getBlogs, getSingleBlog } from "./blogs.controller";
+import { Router } from 'express';
+import {
+  getBlogListController,
+  getSingleBlogController,
+} from './blogs.controller';
 
 const blogsRouter = Router();
 
-blogsRouter.get("/", getBlogs);
-blogsRouter.get("/:slug", getSingleBlog);
+blogsRouter.get('/', getBlogListController);
+blogsRouter.get('/:slug', getSingleBlogController);
 
 export default blogsRouter;

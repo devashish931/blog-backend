@@ -1,5 +1,5 @@
-import { StatusCodes } from "http-status-codes";
-import { ErrorTypes } from "./enums";
+import { StatusCodes } from 'http-status-codes';
+import { ErrorTypes } from './enums';
 
 export const generateErrorFromMongoDBError = (
   error: any,
@@ -21,26 +21,26 @@ export const generateErrorFromMongoDBError = (
 
 const getParsedValidValue = (
   value: any,
-  type: "string" | "number" | "boolean",
+  type: 'string' | 'number' | 'boolean',
 ) => {
   switch (type) {
-    case "string": {
+    case 'string': {
       // Ensure we have a string before calling .trim()
-      const isValid = typeof value === "string";
+      const isValid = typeof value === 'string';
       return { isValid, value: isValid ? value.trim() : value };
     }
-    case "number": {
+    case 'number': {
       // Use Number() to catch both strings "10" and actual numbers 10
       // Ensure value isn't an empty string, as Number('') is 0 (can be misleading)
       const num = Number(value);
-      const isValid = value !== "" && !isNaN(num);
+      const isValid = value !== '' && !isNaN(num);
       return { isValid, value: isValid ? Math.abs(num) : value };
     }
-    case "boolean": {
+    case 'boolean': {
       // Handle actual booleans AND string versions "true"/"false"
-      if (typeof value === "boolean") return { isValid: true, value };
-      const isValid = value === "true" || value === "false";
-      return { isValid, value: isValid ? value === "true" : value };
+      if (typeof value === 'boolean') return { isValid: true, value };
+      const isValid = value === 'true' || value === 'false';
+      return { isValid, value: isValid ? value === 'true' : value };
     }
   }
 };
@@ -50,12 +50,13 @@ export const sanitizeQuery = (query: Record<string, any>) => {
 
   const allowedOptions: Record<
     string,
-    { type: "string" | "number" | "boolean" }
+    { type: 'string' | 'number' | 'boolean' }
   > = {
-    status: { type: "string" },
-    page: { type: "number" },
-    sort: { type: "string" },
-    limit: { type: "number" },
+    status: { type: 'string' },
+    page: { type: 'number' },
+    sort: { type: 'string' },
+    limit: { type: 'number' },
+    createdBy: { type: 'string' },
   };
 
   Object.entries(query).forEach(([key, value]) => {

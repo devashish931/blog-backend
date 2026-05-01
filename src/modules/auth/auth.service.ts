@@ -1,11 +1,11 @@
-import { TLoginInput, TRegisterInput } from "@shared/types/auth";
-import { ErrorTypes } from "../../shared/enums";
-import UsersModel from "@db/models/auth.model";
-import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "@configs/env";
-import { StatusCodes } from "http-status-codes";
+import { TLoginInput, TRegisterInput } from '@shared/types/auth';
+import { ErrorTypes } from '../../shared/enums';
+import UsersModel from '@db/models/auth.model';
+import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from '@configs/env';
+import { StatusCodes } from 'http-status-codes';
 
-export const registerUser = async (data: TRegisterInput) => {
+export const registerService = async (data: TRegisterInput) => {
   try {
     const user = new UsersModel(data);
     await user.save();
@@ -13,13 +13,13 @@ export const registerUser = async (data: TRegisterInput) => {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: "Error registering user",
+      message: 'Error registering user',
       description: error,
     };
   }
 };
 
-export const loginUser = async (data: TLoginInput) => {
+export const loginService = async (data: TLoginInput) => {
   const user = await UsersModel.findOne(
     { email: data.email },
     { _id: 1, email: 1, name: 1, username: 1, password: 1 },
@@ -32,7 +32,7 @@ export const loginUser = async (data: TLoginInput) => {
     throw {
       status: StatusCodes.UNAUTHORIZED,
       code: ErrorTypes.AuthenticationError,
-      message: "Email or password is invalid",
+      message: 'Email or password is invalid',
     };
   }
 
@@ -40,13 +40,13 @@ export const loginUser = async (data: TLoginInput) => {
   let token;
   try {
     token = jwt.sign({ userId: _id, email: safeUserData.email }, JWT_SECRET, {
-      expiresIn: "1h",
+      expiresIn: '1h',
     });
   } catch (error) {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: "Internal Server Error",
+      message: 'Internal Server Error',
     };
   }
 
