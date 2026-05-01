@@ -35,7 +35,7 @@ export const createUserBlogService = async (blog: IBlog, userId: string) => {
       if (!_blog) {
         isSlugUnique = true;
       } else {
-        slug = slugify(blog.title + nanoid(4));
+        slug = slugify(`${blog.title}-${nanoid(4)}`);
       }
     }
     return await BlogsModel.create({

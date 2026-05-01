@@ -15,3 +15,16 @@ export const getBlogsService = async () => {
     };
   }
 };
+
+export const getSingleBlogService = async (slug: string) => {
+  try {
+    return await BlogsModel.findOne({ status: BLOG_STATUS.PUBLISHED, slug });
+  } catch (error) {
+    throw {
+      status: StatusCodes.INTERNAL_SERVER_ERROR,
+      code: ErrorTypes.InternalServerError,
+      message: "Error fetching blogs",
+      description: error,
+    };
+  }
+};

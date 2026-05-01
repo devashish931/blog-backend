@@ -1,16 +1,32 @@
 import { RequestHandler } from "express";
-import { getBlogsService } from "./blogs.services";
+import { getBlogsService, getSingleBlogService } from "./blogs.services";
 import { StatusCodes } from "http-status-codes";
 
 export const getBlogs: RequestHandler = async (req, res, next) => {
   try {
     const blogs = await getBlogsService();
+    if(!blogs.length) return res.status(StatusCodes.NOT_FOUND).json({success: false, data: [], message: "Blogs not found"})
     const transformedBlogs = blogs.map(({ title, content, status, slug }) => ({
       title,
       content,
       slug,
     }));
-    res.status(StatusCodes.OK).json({ success: true, data: transformedBlogs });
+    return res.status(StatusCodes.OK).json({ success: true, data: transformedBlogs });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getSingleBlog: RequestHandler = async (req, res, next) => {
+  try {
+    const slugParam = req.params['slug'];
+    
+    if(!slugParam) return res.status(StatusCodes.BAD_REQUEST).json({success: false, data: null, message: "Slug isn't provided"})
+    const blog = await getSingleBlogService(slugParam as string);
+
+    if(!blog) return res.status(StatusCodes.NOT_FOUND).json({success: false, data: null, message: "Blog not found"})
+    const { _id, __v, ...restBlog } = blog?.toObject() || {};
+    return res.status(StatusCodes.OK).json({ success: true, data: restBlog });
   } catch (error) {
     next(error);
   }

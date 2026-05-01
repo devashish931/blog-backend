@@ -2,7 +2,6 @@
   "name": "test-blogs",
   "version": "1.0.0",
   "main": "index.ts",
-  "type": "module",
   "scripts": {
     "test": "cross-env NODE_ENV=test jest --testTimeout=5000 --detectOpenHandles",
     "start": "tsc && tsc-alias && node dist/server.ts",
