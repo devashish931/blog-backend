@@ -1,47 +1,47 @@
-import { buildBlog } from '@tests/helpers/factories/user.factory';
-import { TestCase } from '@tests/types';
-import request from 'supertest';
-import app from '../../src/app';
-import { ErrorTypes } from '@shared/enums';
-import { StatusCodes } from 'http-status-codes';
-import { IBlog } from '@shared/types/blog';
-import { createAuthHeader } from '@tests/helpers/auth.helper';
+import { buildBlog } from "@tests/helpers/factories/user.factory";
+import { TestCase } from "@tests/types";
+import request from "supertest";
+import app from "../../src/app";
+import { ErrorTypes } from "@shared/enums";
+import { StatusCodes } from "http-status-codes";
+import { IBlog } from "@shared/types/blog";
+import { createAuthHeader } from "@tests/helpers/auth.helper";
 
-describe('POST /my/blog', () => {
+describe("POST /my/blog", () => {
   const cases: TestCase<Partial<IBlog>>[] = [
     [
-      'missing title',
+      "missing title",
       {
         overwrites: { title: undefined },
         expectedStatus: StatusCodes.BAD_REQUEST,
-        expectedErrorMessage: 'Invalid data',
+        expectedErrorMessage: "Invalid data",
         expectedErrorType: ErrorTypes.ValidationError,
       },
     ],
     [
-      'missing content',
+      "missing content",
       {
         overwrites: { content: undefined },
         expectedStatus: StatusCodes.BAD_REQUEST,
-        expectedErrorMessage: 'Invalid data',
+        expectedErrorMessage: "Invalid data",
         expectedErrorType: ErrorTypes.ValidationError,
       },
     ],
     [
-      'short title',
+      "short title",
       {
-        overwrites: { title: 'short' },
+        overwrites: { title: "short" },
         expectedStatus: StatusCodes.BAD_REQUEST,
-        expectedErrorMessage: 'Invalid data',
+        expectedErrorMessage: "Invalid data",
         expectedErrorType: ErrorTypes.ValidationError,
       },
     ],
     [
-      'short content',
+      "short content",
       {
-        overwrites: { content: 'short content' },
+        overwrites: { content: "short content" },
         expectedStatus: StatusCodes.BAD_REQUEST,
-        expectedErrorMessage: 'Invalid data',
+        expectedErrorMessage: "Invalid data",
         expectedErrorType: ErrorTypes.ValidationError,
       },
     ],
@@ -50,7 +50,7 @@ describe('POST /my/blog', () => {
   let authHeader: string | undefined;
 
   test.each(cases)(
-    'failed for %s',
+    "failed for %s",
     async (
       _,
       { overwrites, expectedStatus, expectedErrorMessage, expectedErrorType },
@@ -62,8 +62,8 @@ describe('POST /my/blog', () => {
       const body = buildBlog(overwrites);
 
       const response = await request(app)
-        .post('/my/blog')
-        .set('Authorization', authHeader)
+        .post("/my/blog")
+        .set("Authorization", authHeader)
         .send(body);
 
       expect(response.status).toBe(expectedStatus);
@@ -75,27 +75,27 @@ describe('POST /my/blog', () => {
     },
   );
 
-  test('should blog created', async () => {
+  test("should blog created", async () => {
     const body = buildBlog({});
 
     const authHeader = await createAuthHeader();
 
     const response = await request(app)
-      .post('/my/blog')
-      .set('Authorization', authHeader)
+      .post("/my/blog")
+      .set("Authorization", authHeader)
       .send(body);
 
     expect(response.status).toBe(StatusCodes.OK);
     expect(response.body).toMatchObject({
       success: true,
-      message: 'Blog created successfully',
+      message: "Blog created successfully",
       data: {
         title: expect.any(String),
         content: expect.any(String),
         slug: expect.any(String),
       },
     });
-    const forbidden = ['__v', '_id'];
+    const forbidden = ["__v", "_id"];
     forbidden.forEach((field) =>
       expect(response.body.data).not.toHaveProperty(field),
     );

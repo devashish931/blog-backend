@@ -1,4 +1,4 @@
-import { BLOG_STATUS } from '@shared/enums';
+import { BLOG_STATUS } from "@shared/enums";
 
 export interface IBlog {
   title: string;

@@ -1,8 +1,8 @@
-import { JWT_SECRET } from '@configs/env';
-import UsersModel from '@db/models/auth.model';
-import { loginService } from '@modules/auth/auth.service';
-import { buildLoginUser, buildRegisterUser } from './factories/user.factory';
-import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from "@configs/env";
+import UsersModel from "@db/models/auth.model";
+import { loginService } from "@modules/auth/auth.service";
+import { buildLoginUser, buildRegisterUser } from "./factories/user.factory";
+import jwt from "jsonwebtoken";
 
 export const ensureTestUser = async () => {
   const user = buildRegisterUser({});
@@ -24,7 +24,7 @@ export const createAuthHeader = async () => {
 };
 
 export const createExpiredAuthToken = () => {
-  return jwt.sign({ userId: 'expired-user-id' }, JWT_SECRET, {
-    expiresIn: '-1s',
+  return jwt.sign({ userId: "expired-user-id" }, JWT_SECRET, {
+    expiresIn: "-1s",
   });
 };

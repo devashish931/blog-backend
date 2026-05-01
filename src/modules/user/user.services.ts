@@ -1,13 +1,13 @@
-import BlogsModel from '@db/models/blogs.model';
+import BlogsModel from "@db/models/blogs.model";
 import {
   getBlogsService,
   getSingleBlogService,
-} from '@modules/blogs/blogs.services';
-import { BLOG_STATUS, ErrorTypes } from '@shared/enums';
-import { IBlog } from '@shared/types/blog';
-import { StatusCodes } from 'http-status-codes';
-import { nanoid } from 'nanoid';
-import slugify from 'slugify';
+} from "@modules/blogs/blogs.services";
+import { BLOG_STATUS, ErrorTypes } from "@shared/enums";
+import { IBlog } from "@shared/types/blog";
+import { StatusCodes } from "http-status-codes";
+import { nanoid } from "nanoid";
+import slugify from "slugify";
 
 export const getUserBlogsService = async (
   userId: string,
@@ -19,7 +19,7 @@ export const getUserBlogsService = async (
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: 'Error fetching blogs',
+      message: "Error fetching blogs",
       description: error,
     };
   }
@@ -35,7 +35,7 @@ export const getUserSingleBlogService = async (
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: 'Error fetching blogs',
+      message: "Error fetching blogs",
       description: error,
     };
   }
@@ -64,7 +64,7 @@ export const createUserBlogService = async (blog: IBlog, userId: string) => {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: 'Error fetching blog',
+      message: "Error fetching blog",
       description: error,
     };
   }
@@ -87,7 +87,7 @@ export const updateUserBlogService = async (
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: 'Blog update failed',
+      message: "Blog update failed",
       description: error,
     };
   }

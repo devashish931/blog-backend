@@ -1,34 +1,34 @@
-import { JWT_SECRET } from '@configs/env';
-import { ErrorTypes } from '@shared/enums';
+import { JWT_SECRET } from "@configs/env";
+import { ErrorTypes } from "@shared/enums";
 import {
   buildBlog,
   buildLoginUser,
-} from '@tests/helpers/factories/user.factory';
+} from "@tests/helpers/factories/user.factory";
 import {
   createExpiredAuthToken,
   ensureTestUser,
-} from '@tests/helpers/auth.helper';
-import { StatusCodes } from 'http-status-codes';
-import jwt from 'jsonwebtoken';
-import request from 'supertest';
-import app from '../../src/app';
+} from "@tests/helpers/auth.helper";
+import { StatusCodes } from "http-status-codes";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import app from "../../src/app";
 
-describe('Authentication', () => {
+describe("Authentication", () => {
   const expectUnauthorized = (response: request.Response) => {
     expect(response.status).toBe(StatusCodes.UNAUTHORIZED);
     expect(response.body).toMatchObject({
       success: false,
-      message: 'Unauthorized access',
+      message: "Unauthorized access",
       data: { code: ErrorTypes.AuthenticationError },
     });
   };
 
-  describe('JWT', () => {
-    test('login returns a valid JWT with the user id and email', async () => {
+  describe("JWT", () => {
+    test("login returns a valid JWT with the user id and email", async () => {
       await ensureTestUser();
 
       const response = await request(app)
-        .post('/auth/login')
+        .post("/auth/login")
         .send(buildLoginUser({}));
 
       expect(response.status).toBe(StatusCodes.OK);
@@ -45,37 +45,37 @@ describe('Authentication', () => {
     });
   });
 
-  describe('protected routes', () => {
+  describe("protected routes", () => {
     const protectedRoute = () =>
-      request(app).post('/my/blog').send(buildBlog({}));
+      request(app).post("/my/blog").send(buildBlog({}));
 
-    test('rejects requests without an authorization header', async () => {
+    test("rejects requests without an authorization header", async () => {
       const response = await protectedRoute();
 
       expectUnauthorized(response);
     });
 
-    test('rejects requests without the Bearer scheme', async () => {
+    test("rejects requests without the Bearer scheme", async () => {
       const response = await protectedRoute().set(
-        'Authorization',
-        'Token invalid-token',
+        "Authorization",
+        "Token invalid-token",
       );
 
       expectUnauthorized(response);
     });
 
-    test('rejects malformed JWTs', async () => {
+    test("rejects malformed JWTs", async () => {
       const response = await protectedRoute().set(
-        'Authorization',
-        'Bearer invalid-token',
+        "Authorization",
+        "Bearer invalid-token",
       );
 
       expectUnauthorized(response);
     });
 
-    test('rejects expired JWTs', async () => {
+    test("rejects expired JWTs", async () => {
       const response = await protectedRoute().set(
-        'Authorization',
+        "Authorization",
         `Bearer ${createExpiredAuthToken()}`,
       );
 

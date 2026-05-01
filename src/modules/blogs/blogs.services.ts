@@ -1,8 +1,7 @@
-import BlogsModel from '@db/models/blogs.model';
-import { BLOG_STATUS, ErrorTypes } from '@shared/enums';
-import { IBlog } from '@shared/types/blog';
-import { sanitizeQuery } from '@shared/utils';
-import { StatusCodes } from 'http-status-codes';
+import BlogsModel from "@db/models/blogs.model";
+import { BLOG_STATUS, ErrorTypes } from "@shared/enums";
+import { sanitizeQuery } from "@shared/utils";
+import { StatusCodes } from "http-status-codes";
 
 export const getBlogsService = async (
   options: Record<string, any>,
@@ -11,7 +10,7 @@ export const getBlogsService = async (
   try {
     const {
       page = 1,
-      sort = '-createdAt',
+      sort = "-createdAt",
       limit = 100,
       ...restQuery
     } = sanitizeQuery({
@@ -43,7 +42,7 @@ export const getBlogsService = async (
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: 'Error fetching blogs',
+      message: "Error fetching blogs",
       description: error,
     };
   }
@@ -51,7 +50,7 @@ export const getBlogsService = async (
 
 export const getSingleBlogService = async (slug: string, userId?: string) => {
   try {
-    console.log('user data', { slug, userId });
+    console.log("user data", { slug, userId });
 
     return await BlogsModel.findOne({
       slug,
@@ -61,7 +60,7 @@ export const getSingleBlogService = async (slug: string, userId?: string) => {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: 'Error fetching blog',
+      message: "Error fetching blog",
       description: error,
     };
   }
