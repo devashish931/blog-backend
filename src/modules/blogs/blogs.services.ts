@@ -1,11 +1,37 @@
 import BlogsModel from "@db/models/blogs.model";
 import { BLOG_STATUS, ErrorTypes } from "@shared/enums";
 import { IBlog } from "@shared/types/blog";
+import { sanitizeQuery } from "@shared/utils";
 import { StatusCodes } from "http-status-codes";
 
-export const getBlogsService = async () => {
+export const getBlogsService = async (options: Record<string, any>) => {
   try {
-    return await BlogsModel.find({ status: BLOG_STATUS.PUBLISHED });
+    const {
+      page = 1,
+      sort = "-createdAt",
+      limit = 100,
+      ...restQuery
+    } = sanitizeQuery(options);
+    const [blogs, totalEntries] = await Promise.all([
+      BlogsModel.find({ ...restQuery, status: BLOG_STATUS.PUBLISHED })
+        .sort(sort)
+        .skip((page - 1) * limit)
+        .limit(limit),
+      BlogsModel.countDocuments(restQuery),
+    ]);
+
+    const totalPages = Math.ceil(totalEntries / limit);
+    return {
+      blogs,
+      pagination: {
+        total: totalEntries,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+        currentPage: page,
+        limit,
+      },
+    };
   } catch (error) {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,

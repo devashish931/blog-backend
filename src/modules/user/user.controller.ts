@@ -1,16 +1,21 @@
 import { RequestHandler } from "express";
 import { StatusCodes } from "http-status-codes";
 import { createUserBlogService, getUserBlogsService } from "./user.services";
+import { sanitizeQuery } from "@shared/utils";
 
 export const getUserBlogs: RequestHandler = async (req, res, next) => {
   try {
     const userId = req.userId || "";
     const options = req.query || {};
-    const blogs = await getUserBlogsService(userId, options);
+
+    const { blogs, pagination } = await getUserBlogsService(userId, options);
 
     res.status(StatusCodes.OK).json({
       success: true,
-      data: blogs,
+      data: {
+        blogs,
+        pagination,
+      },
       message: null,
     });
   } catch (error) {

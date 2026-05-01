@@ -11,10 +11,36 @@ export const getUserBlogsService = async (
   options: Record<string, any>,
 ) => {
   try {
-    return await BlogsModel.find({
-      createdBy: userId,
-      ...sanitizeQuery(options),
-    });
+    const {
+      page = 1,
+      sort = "-createdAt",
+      limit = 100,
+      ...restQuery
+    } = sanitizeQuery(options);
+
+    const [blogs, totalEntries] = await Promise.all([
+      BlogsModel.find({
+        createdBy: userId,
+        ...restQuery,
+      })
+        .sort(sort)
+        .skip((page - 1) * limit)
+        .limit(limit),
+      BlogsModel.countDocuments(restQuery),
+    ]);
+    const totalPages = Math.ceil(totalEntries / limit);
+
+    return {
+      blogs,
+      pagination: {
+        total: totalEntries,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+        currentPage: page,
+        limit,
+      },
+    };
   } catch (error) {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
@@ -41,7 +67,7 @@ export const createUserBlogService = async (blog: IBlog, userId: string) => {
     return await BlogsModel.create({
       ...blog,
       slug,
-      status: BLOG_STATUS.DRAFT,
+      status: BLOG_STATUS.PUBLISHED,
       createdBy: userId,
     });
   } catch (error) {
