@@ -4,16 +4,23 @@ import { IBlog } from "@shared/types/blog";
 import { sanitizeQuery } from "@shared/utils";
 import { StatusCodes } from "http-status-codes";
 
-export const getBlogsService = async (options: Record<string, any>) => {
+export const getBlogsService = async (
+  options: Record<string, any>,
+  onlyPublished: boolean = true,
+) => {
   try {
     const {
       page = 1,
       sort = "-createdAt",
       limit = 100,
       ...restQuery
-    } = sanitizeQuery(options);
+    } = sanitizeQuery({
+      ...options,
+      ...(onlyPublished ? { status: BLOG_STATUS.PUBLISHED } : {}),
+    });
+
     const [blogs, totalEntries] = await Promise.all([
-      BlogsModel.find({ ...restQuery, status: BLOG_STATUS.PUBLISHED })
+      BlogsModel.find({ ...restQuery })
         .sort(sort)
         .skip((page - 1) * limit)
         .limit(limit),
