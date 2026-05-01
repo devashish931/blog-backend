@@ -18,3 +18,15 @@ export const generateErrorFromMongoDBError = (
   }
   return null;
 };
+
+export const sanitizeQuery = (query: object) => {
+  const entries = Object.entries(query);
+  const sanitizedQueries: Record<string, any> = {};
+
+  entries.forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      sanitizedQueries[key] = value;
+    }
+  });
+  return sanitizedQueries;
+};

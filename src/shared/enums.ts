@@ -11,3 +11,9 @@ export enum ErrorTypes {
   InternalServerError = "INTERNAL_SERVER_ERROR",
   ConflictError = "CONFLICT_ERROR",
 }
+
+export enum BLOG_STATUS {
+  DRAFT = "DRAFT",
+  PUBLISHED = "PUBLISHED",
+  ARCHIVED = "ARCHIVED",
+}

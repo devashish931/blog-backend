@@ -13,6 +13,7 @@
       "@db/*": ["./src/db/*"],
       "@shared/*": ["./src/shared/*"],
       "@middleware/*": ["./src/middleware/*"],
+      "@modules/*": ["./src/modules/*"],
       "@routes/*": ["./src/routes/*"],
       "@validationSchemas/*": ["./src/validationSchemas/*"],
       "@tests/*": ["./tests/*"]

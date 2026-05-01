@@ -1,6 +1,4 @@
-// src/constants/messages.ts
-
-export const ValidationMessages = {
+export const UserValidationMessages = {
   EMAIL_REQUIRED: "Email is required",
   EMAIL_INVALID: "Please enter a valid email address",
   PASSWORD_REQUIRED: "password is required",
@@ -12,4 +10,11 @@ export const ValidationMessages = {
   NAME_REQUIRED: "Name is required",
   NAME_TOO_SHORT: "Name must be at least 3 characters",
   NAME_TOO_LONG: "Name must be at less than or equal to 32 character",
+} as const;
+
+export const BlogValidationMessages = {
+  TITLE_REQUIRED: "Title is required",
+  TITLE_TOO_SHORT: "Title must be at least 8 characters",
+  CONTENT_REQUIRED: "Content is required",
+  CONTENT_TOO_SHORT: "Content must be at least 20 characters",
 } as const;
