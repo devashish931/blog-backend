@@ -1,5 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 import { ErrorTypes } from "./enums";
+import crypto from "crypto";
 
 export const generateErrorFromMongoDBError = (
   error: any,
@@ -71,4 +72,18 @@ export const sanitizeQuery = (query: Record<string, any>) => {
   });
 
   return sanitizedQueries;
+};
+
+export const generateNumericOTP = (length: number = 4): string => {
+  if (length < 1) throw new Error("Length must be at least 1");
+
+  // Calculate the range based on length
+  // e.g., for length 4: min 1000, max 9999
+  const min = Math.pow(10, length - 1);
+  const max = Math.pow(10, length) - 1;
+
+  // crypto.randomInt is much safer than Math.random
+  const otp = crypto.randomInt(min, max + 1);
+
+  return otp.toString();
 };

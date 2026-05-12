@@ -1,9 +1,17 @@
+import {
+  DB_CONNECTION_STRING,
+  REDIS_HOST,
+  REDIS_PASSWORD,
+  REDIS_USERNAME,
+} from "@configs/env";
 import mongoose from "mongoose";
+import { createClient, type RedisClientType } from "redis";
 
-const connectToDB = async () => {
+export let redisClient: RedisClientType;
+
+export const connectToDB = async () => {
   try {
-    const connectionString = process.env.DB_CONNECTION_STRING || "";
-    await mongoose.connect(connectionString);
+    await mongoose.connect(DB_CONNECTION_STRING);
     console.log("Connected to DB successfully");
   } catch (error) {
     console.error("Error connecting to DB:", error);
@@ -11,4 +19,17 @@ const connectToDB = async () => {
   }
 };
 
-export default connectToDB;
+export const connectToRedis = async () => {
+  redisClient = createClient({
+    username: REDIS_USERNAME,
+    password: REDIS_PASSWORD,
+    socket: {
+      host: REDIS_HOST,
+      port: 10740,
+    },
+  });
+
+  redisClient.on("error", (err) => console.log("Redis Client Error", err));
+
+  await redisClient.connect();
+};

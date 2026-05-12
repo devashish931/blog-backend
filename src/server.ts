@@ -2,12 +2,13 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import { PORT } from "@configs/env";
-import connectToDB from "@db/connection";
+import { connectToDB, connectToRedis } from "@db/connection";
 import app from "./app";
 
 const startServer = async () => {
   try {
     await connectToDB();
+    await connectToRedis();
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });

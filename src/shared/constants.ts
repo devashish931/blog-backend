@@ -2,6 +2,8 @@ export const UserValidationMessages = {
   EMAIL_REQUIRED: "Email is required",
   EMAIL_INVALID: "Please enter a valid email address",
   PASSWORD_REQUIRED: "password is required",
+  CONFIRM_PASSWORD_REQUIRED: "Confirm password is required",
+  PASSWORD_MISMATCH: "Passwords doesn't match",
   PASSWORD_TOO_SHORT: "Password must be at least 8 characters",
   PASSWORD_TOO_LONG: "Password must be at less than or equal to 32 character",
   USERNAME_REQUIRED: "Username is required",
@@ -10,6 +12,8 @@ export const UserValidationMessages = {
   NAME_REQUIRED: "Name is required",
   NAME_TOO_SHORT: "Name must be at least 3 characters",
   NAME_TOO_LONG: "Name must be at less than or equal to 32 character",
+  OTP_REQUIRED: "OTP is required",
+  OTP_INCORRECT_LENGTH: "OTP must be of 4 digits",
 } as const;
 
 export const BlogValidationMessages = {
@@ -18,3 +22,19 @@ export const BlogValidationMessages = {
   CONTENT_REQUIRED: "Content is required",
   CONTENT_TOO_SHORT: "Content must be at least 20 characters",
 } as const;
+
+export const OTP_PURPOSE = {
+  EmailVerification: "email_verification",
+  PasswordReset: "password_reset",
+} as const;
+
+export const EMAIL_TEMPLATES = {
+  VERIFY: {
+    subject: "Verify your account",
+    text: "Hi {{name}}, your verification code is: {{code}}. It expires in 5 minutes.",
+  },
+  RESET: {
+    subject: "Reset your password",
+    text: "Hi {{name}}, use the code {{code}} to reset your password. If you didn't request this, ignore this email.",
+  },
+};

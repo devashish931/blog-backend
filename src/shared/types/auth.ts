@@ -1,3 +1,6 @@
+import { OTP_PURPOSE } from "@shared/constants";
+import { Model } from "mongoose";
+
 export type TLoginInput = {
   email: string;
   password: string;
@@ -11,7 +14,17 @@ export interface IUser {
   createdAt: Date;
 }
 
-export type TRegisterInput = Partial<IUser>;
 export interface IUserMethods {
   isValidPassword: (password: string) => Promise<boolean>;
 }
+
+export interface IUserModel extends Model<IUser, {}, IUserMethods> {
+  isUserExists(email: string): Promise<boolean>;
+}
+
+export type TRegisterInput = Partial<IUser> & { otp: string };
+
+export type TOTPSendInput = Pick<IUser, "email">;
+export type TOTPVerifyInput = Pick<IUser, "email"> & { otp: string };
+
+export type TOTPPurpose = (typeof OTP_PURPOSE)[keyof typeof OTP_PURPOSE];

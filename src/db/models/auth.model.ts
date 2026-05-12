@@ -1,13 +1,9 @@
-import { IUser, IUserMethods } from "@shared/types/auth";
+import { IUser, IUserMethods, IUserModel } from "@shared/types/auth";
 import { Collections } from "../../shared/enums";
 import bcrypt from "bcryptjs";
-import mongoose, { Model, Schema } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
-export const UserSchema = new Schema<
-  IUser,
-  Model<IUser, {}, IUserMethods>,
-  IUserMethods
->({
+export const UserSchema = new Schema<IUser, IUserModel, IUserMethods>({
   name: { type: String, required: true },
   username: { type: String, required: true, unique: true },
   email: { type: String, required: true, unique: true },
@@ -34,6 +30,22 @@ UserSchema.methods.isValidPassword = async function (
   }
 };
 
-const UsersModel = mongoose.model(Collections.Users, UserSchema);
+UserSchema.statics.isUserExists = async function (
+  email: string,
+): Promise<boolean> {
+  try {
+    const user = await this.findOne({ email });
+    console.log("user", email, user);
+
+    return !!user;
+  } catch (error) {
+    return false;
+  }
+};
+
+const UsersModel = mongoose.model<IUser, IUserModel>(
+  Collections.Users,
+  UserSchema,
+);
 
 export default UsersModel;
