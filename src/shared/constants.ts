@@ -14,6 +14,11 @@ export const UserValidationMessages = {
   NAME_TOO_LONG: "Name must be at less than or equal to 32 character",
   OTP_REQUIRED: "OTP is required",
   OTP_INCORRECT_LENGTH: "OTP must be of 4 digits",
+  CURRENT_PASSWORD_REQUIRED: "Current Password is required",
+  NEW_PASSWORD_REQUIRED: "New Password is required",
+  NEW_PASSWORD_TOO_SHORT: "New Password must be at least 8 characters",
+  NEW_PASSWORD_TOO_LONG:
+    "New Password must be at less than or equal to 32 character",
 } as const;
 
 export const BlogValidationMessages = {

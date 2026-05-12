@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  changePasswordController,
   createUserBlogController,
   getUserBlogListController,
   getUserSingleBlogController,
@@ -7,9 +8,18 @@ import {
   unPublishUserBlogController,
 } from "./user.controller";
 import validateData from "@middleware/validate.middleware";
-import { BlogValidationSchema } from "./user.schema";
+import {
+  BlogValidationSchema,
+  PasswordResetValidationSchema,
+} from "./user.schema";
 
 const userRouter = Router();
+
+userRouter.post(
+  "/password-change",
+  validateData(PasswordResetValidationSchema),
+  changePasswordController,
+);
 
 userRouter.post(
   "/blog",

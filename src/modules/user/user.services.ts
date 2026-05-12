@@ -1,3 +1,4 @@
+import UsersModel from "@db/models/auth.model";
 import BlogsModel from "@db/models/blogs.model";
 import {
   getBlogsService,
@@ -8,6 +9,9 @@ import { IBlog } from "@shared/types/blog";
 import { StatusCodes } from "http-status-codes";
 import { nanoid } from "nanoid";
 import slugify from "slugify";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { JWT_SECRET } from "@configs/env";
 
 export const getUserBlogsService = async (
   userId: string,
@@ -88,6 +92,46 @@ export const updateUserBlogService = async (
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
       message: "Blog update failed",
+      description: error,
+    };
+  }
+};
+
+export const changePasswordService = async (
+  {
+    currentPassword,
+    newPassword,
+  }: { currentPassword: string; newPassword: string },
+  userId: string,
+) => {
+  try {
+    const user = await UsersModel.findOne({
+      _id: userId,
+    });
+
+    const isCurrentPasswordValid =
+      user && (await bcrypt.compare(currentPassword, user?.password));
+    console.log("user", { isCurrentPasswordValid, currentPassword, user });
+
+    if (!isCurrentPasswordValid) {
+      return null;
+    }
+
+    user.password = newPassword;
+
+    await user.save();
+
+    const token = jwt.sign({ userId, email: user?.email }, JWT_SECRET, {
+      expiresIn: "1h",
+    });
+    return { token };
+  } catch (error) {
+    console.log("error", error);
+
+    throw {
+      status: StatusCodes.INTERNAL_SERVER_ERROR,
+      code: ErrorTypes.InternalServerError,
+      message: "Error changing password",
       description: error,
     };
   }

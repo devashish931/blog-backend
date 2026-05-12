@@ -1,12 +1,13 @@
 import { RequestHandler } from "express";
 import { StatusCodes } from "http-status-codes";
 import {
+  changePasswordService,
   createUserBlogService,
   getUserBlogsService,
   getUserSingleBlogService,
   updateUserBlogService,
 } from "./user.services";
-import { BLOG_STATUS } from "@shared/enums";
+import { BLOG_STATUS, ErrorTypes } from "@shared/enums";
 
 export const getUserBlogListController: RequestHandler = async (
   req,
@@ -144,6 +145,33 @@ export const unPublishUserBlogController: RequestHandler = async (
       success: true,
       data: { title, content, status, slug },
       message: "Blog unpublished successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const changePasswordController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const userId = req.userId || "";
+    const data = await changePasswordService(req.body, userId);
+
+    if (!data) {
+      return res.status(StatusCodes.FORBIDDEN).json({
+        code: ErrorTypes.ValidationError,
+        message: "Current password is incorrect",
+        data: null,
+      });
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "Password changed successfully",
     });
   } catch (error) {
     next(error);
