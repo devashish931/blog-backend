@@ -3,32 +3,48 @@ import { ErrorTypes } from "../shared/enums";
 import { generateErrorFromMongoDBError } from "../shared/utils";
 import { ErrorRequestHandler } from "express";
 import { MongoError } from "mongodb";
+import { AppError, ValidationError } from "@shared/error";
+import { AppConfigs } from "@configs/env";
 
 export const errorMiddleware: ErrorRequestHandler = (error, req, res, next) => {
-  console.error(
-    `error in ${req.originalUrl} => ${JSON.stringify(error, null, 2)}`,
-  );
+  console.error(`[Error] ${req.method} ${req.originalUrl}:`, error);
 
-  const errorObject = {
+  let statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
+
+  let responsePayload = {
     success: false,
-    message: error.message || "Internal Server Error",
+    message: "Internal Server Error",
     data: {
-      code: error.code || ErrorTypes.InternalServerError,
-      errors: error.errors || [],
+      code: ErrorTypes.InternalServerError,
+      errors: [] as any[],
     },
   };
-  let errorStatus = error.status || StatusCodes.INTERNAL_SERVER_ERROR;
 
   const mongoDBError = generateErrorFromMongoDBError(error as MongoError);
 
-  if (mongoDBError) {
-    errorObject.data = {
-      ...errorObject.data,
-      code: mongoDBError.code,
-    };
-    errorObject.message = mongoDBError.message;
-    errorStatus = mongoDBError.status;
+  if (error instanceof AppError) {
+    statusCode = error.status;
+    responsePayload.message = error.message;
+    responsePayload.data.code = error.code;
+
+    if (error instanceof ValidationError) {
+      responsePayload.data.errors = error.errors;
+    }
+  } else if (mongoDBError) {
+    statusCode = mongoDBError.status;
+    responsePayload.message = mongoDBError.message;
+    responsePayload.data.code = mongoDBError.code;
   }
 
-  res.status(errorStatus).send(errorObject);
+  if (
+    AppConfigs.NODE_ENV === "development" &&
+    !mongoDBError &&
+    !(error instanceof AppError)
+  ) {
+    responsePayload.message = error.message;
+    // @ts-ignore
+    responsePayload.data.stack = error.stack;
+  }
+
+  res.status(statusCode).send(responsePayload);
 };

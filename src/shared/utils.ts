@@ -1,6 +1,7 @@
 import { StatusCodes } from "http-status-codes";
 import { ErrorTypes } from "./enums";
 import crypto from "crypto";
+import { ConflictError } from "./error";
 
 export const generateErrorFromMongoDBError = (
   error: any,
@@ -12,11 +13,8 @@ export const generateErrorFromMongoDBError = (
       error?.description?.keyValue || error?.keyPattern || null;
 
     const fields = Object.keys(errorKeyValue || {});
-    return {
-      status: StatusCodes.CONFLICT,
-      code: ErrorTypes.ConflictError,
-      message: `The ${fields[0]} is already in use.`,
-    };
+
+    throw new ConflictError(`The ${fields[0]} is already in use`);
   }
   return null;
 };
@@ -109,5 +107,5 @@ export const checkIfEnvVarsDefined = (envs: Record<string, any>) => {
 
 export const getRemainingTimeInSeconds = (futureTimestamp: number): number => {
   const currentTime = Math.floor(Date.now() / 1000);
-  return Math.max(futureTimestamp - currentTime, 0);
+  return Math.max(futureTimestamp - currentTime, 1);
 };

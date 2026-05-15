@@ -9,6 +9,14 @@ import { redisClient } from "@db/connection";
 import { sendEmailVerificationOTP } from "@shared/mailService";
 import { MongoDB_ERROR_CODES, OTP_PURPOSE } from "@shared/constants";
 import crypto from "crypto";
+import {
+  AppError,
+  AuthenticationError,
+  ConflictError,
+  InternalServerError,
+  NotFoundError,
+  ValidationError,
+} from "@shared/error";
 
 export const registerService = async (data: TRegisterInput) => {
   try {
@@ -17,24 +25,16 @@ export const registerService = async (data: TRegisterInput) => {
     );
 
     if (data?.otp !== otpFromRedis) {
-      throw {
-        status: StatusCodes.BAD_REQUEST,
-        code: ErrorTypes.ValidationError,
-        message: "Incorrect OTP",
-      };
+      throw new ValidationError("Incorrect OTP", []);
     }
     const user = new UsersModel(data);
 
     await user.save();
     await redisClient.del(`${data?.email}:${OTP_PURPOSE.EmailVerification}`);
   } catch (error: any) {
-    if (error?.status || MongoDB_ERROR_CODES.includes(error?.code)) throw error;
-
-    throw {
-      status: StatusCodes.INTERNAL_SERVER_ERROR,
-      code: ErrorTypes.InternalServerError,
-      message: "Error registering user",
-    };
+    if (error instanceof AppError || MongoDB_ERROR_CODES.includes(error?.code))
+      throw error;
+    throw new InternalServerError("Error registering user");
   }
 };
 
@@ -48,95 +48,53 @@ export const loginService = async (data: TLoginInput) => {
     : false;
 
   if (!user || !isPasswordValid) {
-    throw {
-      status: StatusCodes.UNAUTHORIZED,
-      code: ErrorTypes.AuthenticationError,
-      message: "Email or password is invalid",
-    };
+    throw new AuthenticationError("Email or password is invalid");
   }
 
   const { password, _id, ...safeUserData } = user.toObject();
   let token;
-  try {
-    token = jwt.sign(
-      { userId: _id, email: safeUserData.email, jti: crypto.randomUUID() },
-      AppConfigs.JWT_SECRET,
-      {
-        expiresIn: "1h",
-      },
-    );
-  } catch (error) {
-    throw {
-      status: StatusCodes.INTERNAL_SERVER_ERROR,
-      code: ErrorTypes.InternalServerError,
-      message: "Internal Server Error",
-    };
-  }
+
+  token = jwt.sign(
+    { userId: _id, email: safeUserData.email, jti: crypto.randomUUID() },
+    AppConfigs.JWT_SECRET,
+    {
+      expiresIn: "1h",
+    },
+  );
 
   return { ...safeUserData, token };
 };
 
 export const OTPSendService = async (data: TOTPSendInput) => {
-  try {
-    const { email, purpose } = data || {};
+  const { email, purpose } = data || {};
 
-    const isUserExists = await UsersModel.isUserExists(email);
-    if (purpose === "email_verification" && isUserExists) {
-      throw {
-        status: StatusCodes.CONFLICT,
-        code: ErrorTypes.ConflictError,
-        message: "User already exists",
-      };
-    } else if (purpose === "password_reset" && !isUserExists) {
-      return {
-        status: StatusCodes.NOT_FOUND,
-        code: ErrorTypes.NotFoundError,
-        message: "User does not exist",
-      };
-    }
-    const otp = generateNumericOTP();
-
-    await redisClient.set(`${email}:${purpose}`, otp, {
-      expiration: { type: "EX", value: 300 },
-    });
-    await sendEmailVerificationOTP(email, otp);
-    return null;
-  } catch (error: any) {
-    if (error?.status) throw error;
-
-    throw {
-      status: StatusCodes.INTERNAL_SERVER_ERROR,
-      code: ErrorTypes.InternalServerError,
-      message: "Error sending OTP",
-    };
+  const isUserExists = await UsersModel.isUserExists(email);
+  if (purpose === "email_verification" && isUserExists) {
+    throw new ConflictError("User already exists");
+  } else if (purpose === "password_reset" && !isUserExists) {
+    throw new NotFoundError("User does not exist");
   }
+  const otp = generateNumericOTP();
+
+  await redisClient.set(`${email}:${purpose}`, otp, {
+    expiration: { type: "EX", value: 300 },
+  });
+  await sendEmailVerificationOTP(email, otp);
+  return null;
 };
 
 export const logoutService = async (
   jwtData: { jti: string; exp: number } | null,
 ) => {
   if (!jwtData) {
-    throw {
-      success: false,
-      status: StatusCodes.BAD_REQUEST,
-      code: ErrorTypes.ValidationError,
-      message: "Logout failed: Invalid token",
-    };
+    throw new ValidationError("Logout failed: Invalid token", []);
   }
 
-  try {
-    const { jti, exp } = jwtData;
-    await redisClient.set(`jwtBlacklist:${jti}`, "1", {
-      expiration: {
-        value: getRemainingTimeInSeconds(exp),
-        type: "EX",
-      },
-    });
-  } catch (error) {
-    throw {
-      status: StatusCodes.INTERNAL_SERVER_ERROR,
-      code: ErrorTypes.InternalServerError,
-      message: "Internal Server Error",
-    };
-  }
+  const { jti, exp } = jwtData;
+  await redisClient.set(`jwtBlacklist:${jti}`, "1", {
+    expiration: {
+      value: getRemainingTimeInSeconds(exp),
+      type: "EX",
+    },
+  });
 };

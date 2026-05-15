@@ -1,17 +1,14 @@
 import { AppConfigs } from "@configs/env";
 import { redisClient } from "@db/connection";
 import { ErrorTypes } from "@shared/enums";
+import { AuthenticationError } from "@shared/error";
 import { RequestHandler } from "express";
 import { StatusCodes } from "http-status-codes";
 import jwt from "jsonwebtoken";
 
 export const verifyJWTToken: RequestHandler = async (req, res, next) => {
   const token = req.headers["authorization"];
-  const authError = {
-    status: StatusCodes.UNAUTHORIZED,
-    code: ErrorTypes.AuthenticationError,
-    message: "Unauthorized access",
-  };
+  const authError = new AuthenticationError("Unauthorized access");
   if (!token) {
     return next(authError);
   }

@@ -2,6 +2,7 @@ import { IUser, IUserMethods, IUserModel } from "@shared/types/auth";
 import { Collections } from "../../shared/enums";
 import bcrypt from "bcryptjs";
 import mongoose, { Schema } from "mongoose";
+import { InternalServerError } from "@shared/error";
 
 export const UserSchema = new Schema<IUser, IUserModel, IUserMethods>(
   {
@@ -28,7 +29,7 @@ UserSchema.methods.isValidPassword = async function (
   try {
     return await bcrypt.compare(password, this.password);
   } catch (error) {
-    throw "Error in password comparison";
+    throw new InternalServerError("Error validating password");
   }
 };
 
@@ -40,7 +41,7 @@ UserSchema.statics.isUserExists = async function (
 
     return !!user;
   } catch (error) {
-    throw "Error in checking user uniqueness";
+    throw new InternalServerError("Error in checking user uniqueness");
   }
 };
 
