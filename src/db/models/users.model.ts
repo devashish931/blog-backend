@@ -3,13 +3,15 @@ import { Collections } from "../../shared/enums";
 import bcrypt from "bcryptjs";
 import mongoose, { Schema } from "mongoose";
 
-export const UserSchema = new Schema<IUser, IUserModel, IUserMethods>({
-  name: { type: String, required: true },
-  username: { type: String, required: true, unique: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  createdAt: { type: Date, default: Date.now },
-});
+export const UserSchema = new Schema<IUser, IUserModel, IUserMethods>(
+  {
+    name: { type: String, required: true },
+    username: { type: String, required: true, unique: true },
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
+  },
+  { timestamps: true },
+);
 
 UserSchema.pre("save", async function () {
   const user = this;
@@ -26,7 +28,7 @@ UserSchema.methods.isValidPassword = async function (
   try {
     return await bcrypt.compare(password, this.password);
   } catch (error) {
-    return false;
+    throw "Error in password comparison";
   }
 };
 
@@ -35,11 +37,10 @@ UserSchema.statics.isUserExists = async function (
 ): Promise<boolean> {
   try {
     const user = await this.findOne({ email });
-    console.log("user", email, user);
 
     return !!user;
   } catch (error) {
-    return false;
+    throw "Error in checking user uniqueness";
   }
 };
 

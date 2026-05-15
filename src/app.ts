@@ -9,16 +9,16 @@ import userRouter from "@modules/user/user.routes";
 const app = express();
 
 app.use(express.json());
-app.use("/auth", authRouter);
-
-app.use("/blogs", blogsRouter);
-
-app.use(verifyJWTToken);
-app.use("/my", userRouter);
 
 app.get("/", (req, res) => {
   res.send("This is a test Blogs app");
 });
+
+app.use("/auth", authRouter);
+
+app.use("/blogs", blogsRouter);
+
+app.use("/my", userRouter);
 
 app.use(errorMiddleware);
 

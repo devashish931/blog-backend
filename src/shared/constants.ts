@@ -43,3 +43,5 @@ export const EMAIL_TEMPLATES = {
     text: "Hi {{name}}, use the code {{code}} to reset your password. If you didn't request this, ignore this email.",
   },
 };
+
+export const MongoDB_ERROR_CODES = [11000];

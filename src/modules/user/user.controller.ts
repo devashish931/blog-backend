@@ -8,6 +8,7 @@ import {
   updateUserBlogService,
 } from "./user.services";
 import { BLOG_STATUS, ErrorTypes } from "@shared/enums";
+import { transformBlogData, transformBlogsListData } from "@shared/transform";
 
 export const getUserBlogListController: RequestHandler = async (
   req,
@@ -23,7 +24,7 @@ export const getUserBlogListController: RequestHandler = async (
     res.status(StatusCodes.OK).json({
       success: true,
       data: {
-        blogs,
+        blogs: transformBlogsListData(blogs),
         pagination,
       },
       message: null,
@@ -52,7 +53,7 @@ export const getUserSingleBlogController: RequestHandler = async (
 
     res.status(StatusCodes.OK).json({
       success: true,
-      data: blog,
+      data: transformBlogData(blog),
       message: null,
     });
   } catch (error) {
@@ -69,7 +70,7 @@ export const createUserBlogController: RequestHandler = async (
     const userId = req.userId || "";
     const blog = await createUserBlogService(req.body, userId);
     const { title, content, status, slug } = blog;
-    res.status(StatusCodes.OK).json({
+    res.status(StatusCodes.CREATED).json({
       success: true,
       data: { title, content, status, slug },
       message: "Blog created successfully",
@@ -94,8 +95,10 @@ export const publishUserBlogController: RequestHandler = async (
         .json({ success: false, data: null, message: "Slug isn't provided" });
     }
 
+    const currentTime = new Date().toISOString();
     const blog = await updateUserBlogService(blogSlug, userId, {
       status: BLOG_STATUS.PUBLISHED,
+      publishedAt: currentTime,
     });
 
     if (!blog) {
@@ -104,10 +107,9 @@ export const publishUserBlogController: RequestHandler = async (
         .json({ success: false, data: null, message: "Blog publish failed" });
     }
 
-    const { title, content, status, slug } = blog?.toObject() || {};
     res.status(StatusCodes.OK).json({
       success: true,
-      data: { title, content, status, slug },
+      data: transformBlogData(blog),
       message: "Blog published successfully",
     });
   } catch (error) {
@@ -131,7 +133,8 @@ export const unPublishUserBlogController: RequestHandler = async (
     }
 
     const blog = await updateUserBlogService(blogSlug, userId, {
-      status: BLOG_STATUS.ARCHIVED,
+      status: BLOG_STATUS.DRAFT,
+      publishedAt: null,
     });
 
     if (!blog) {
@@ -140,10 +143,9 @@ export const unPublishUserBlogController: RequestHandler = async (
         .json({ success: false, data: null, message: "Blog unpublish failed" });
     }
 
-    const { title, content, status, slug } = blog?.toObject() || {};
     res.status(StatusCodes.OK).json({
       success: true,
-      data: { title, content, status, slug },
+      data: transformBlogData(blog),
       message: "Blog unpublished successfully",
     });
   } catch (error) {
@@ -158,15 +160,9 @@ export const changePasswordController: RequestHandler = async (
 ) => {
   try {
     const userId = req.userId || "";
-    const data = await changePasswordService(req.body, userId);
+    const jwtData = req.jwtData || null;
 
-    if (!data) {
-      return res.status(StatusCodes.FORBIDDEN).json({
-        code: ErrorTypes.ValidationError,
-        message: "Current password is incorrect",
-        data: null,
-      });
-    }
+    const data = await changePasswordService(req.body, userId, jwtData);
 
     res.status(StatusCodes.OK).json({
       success: true,

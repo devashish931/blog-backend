@@ -5,10 +5,11 @@ import crypto from "crypto";
 export const generateErrorFromMongoDBError = (
   error: any,
 ): { status: number; code: ErrorTypes; message: string } | null => {
-  const errorCode = error?.description?.code || null;
+  const errorCode = error?.description?.code || error?.code || null;
 
   if (errorCode && errorCode === 11000) {
-    const errorKeyValue = error?.description?.keyValue || null;
+    const errorKeyValue =
+      error?.description?.keyValue || error?.keyPattern || null;
 
     const fields = Object.keys(errorKeyValue || {});
     return {
@@ -49,12 +50,18 @@ const getParsedValidValue = (
 export const sanitizeQuery = (query: Record<string, any>) => {
   const sanitizedQueries: Record<string, any> = {};
 
+  // ISSUE: Allowed query fields are hardcoded to blog-specific params (status, createdBy, etc.).
+  // This makes sanitizeQuery non-reusable. Consider accepting the allowedOptions map
+  // as a parameter so it can work across different resource types.
   const allowedOptions: Record<
     string,
     { type: "string" | "number" | "boolean" }
   > = {
     status: { type: "string" },
     page: { type: "number" },
+    // ISSUE: sort is passed through as a raw string and used directly in BlogsModel.find().sort(sort).
+    // Accepting arbitrary sort values from query params is a potential injection risk.
+    // Validate against a whitelist of allowed sort fields.
     sort: { type: "string" },
     limit: { type: "number" },
     createdBy: { type: "string" },
@@ -83,4 +90,24 @@ export const generateNumericOTP = (length: number = 4): string => {
   const otp = crypto.randomInt(min, max + 1);
 
   return otp.toString();
+};
+
+export const checkIfEnvVarsDefined = (envs: Record<string, any>) => {
+  let areAllDefined: boolean = true;
+  const undefinedVariables: string[] = [];
+  Object.entries(envs).forEach(([key, value]) => {
+    if (value === "" || value === undefined) {
+      areAllDefined = false;
+      undefinedVariables.push(key);
+    }
+  });
+  return {
+    areAllDefined,
+    undefinedVariables,
+  };
+};
+
+export const getRemainingTimeInSeconds = (futureTimestamp: number): number => {
+  const currentTime = Math.floor(Date.now() / 1000);
+  return Math.max(futureTimestamp - currentTime, 0);
 };

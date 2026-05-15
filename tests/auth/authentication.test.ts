@@ -1,4 +1,4 @@
-import { JWT_SECRET } from "@configs/env";
+import { AppConfigs } from "@configs/env";
 import { ErrorTypes } from "@shared/enums";
 import {
   buildBlog,
@@ -33,7 +33,10 @@ describe("Authentication", () => {
 
       expect(response.status).toBe(StatusCodes.OK);
 
-      const decoded = jwt.verify(response.body.data.token, JWT_SECRET) as {
+      const decoded = jwt.verify(
+        response.body.data.token,
+        AppConfigs.JWT_SECRET,
+      ) as {
         userId: string;
         email: string;
       };

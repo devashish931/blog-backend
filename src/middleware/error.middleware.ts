@@ -5,6 +5,10 @@ import { ErrorRequestHandler } from "express";
 import { MongoError } from "mongodb";
 
 export const errorMiddleware: ErrorRequestHandler = (error, req, res, next) => {
+  console.error(
+    `error in ${req.originalUrl} => ${JSON.stringify(error, null, 2)}`,
+  );
+
   const errorObject = {
     success: false,
     message: error.message || "Internal Server Error",

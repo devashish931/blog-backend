@@ -3,14 +3,15 @@ import validateData from "@middleware/validate.middleware";
 import {
   LoginValidationSchema,
   OtpSendValidationSchema,
-  OtpVerifyValidationSchema,
   RegistrationValidationSchema,
 } from "./auth.schema";
 import {
   loginController,
+  logoutController,
   OTPSendController,
   registerController,
 } from "./auth.controller";
+import { verifyJWTToken } from "@middleware/auth.middleware";
 
 const authRouter = express.Router();
 
@@ -25,5 +26,7 @@ authRouter.post(
   validateData(OtpSendValidationSchema),
   OTPSendController,
 );
+
+authRouter.post("/logout", verifyJWTToken, logoutController);
 
 export default authRouter;

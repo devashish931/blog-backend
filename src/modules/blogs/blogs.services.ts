@@ -1,7 +1,9 @@
 import BlogsModel from "@db/models/blogs.model";
 import { BLOG_STATUS, ErrorTypes } from "@shared/enums";
+import { IBlog } from "@shared/types/blog";
 import { sanitizeQuery } from "@shared/utils";
 import { StatusCodes } from "http-status-codes";
+import { QueryFilter } from "mongoose";
 
 export const getBlogsService = async (
   options: Record<string, any>,
@@ -11,7 +13,7 @@ export const getBlogsService = async (
     const {
       page = 1,
       sort = "-createdAt",
-      limit = 100,
+      limit = 50,
       ...restQuery
     } = sanitizeQuery({
       ...options,
@@ -50,12 +52,15 @@ export const getBlogsService = async (
 
 export const getSingleBlogService = async (slug: string, userId?: string) => {
   try {
-    console.log("user data", { slug, userId });
+    const filters: QueryFilter<IBlog> = { slug };
 
-    return await BlogsModel.findOne({
-      slug,
-      ...(userId ? { createdBy: userId } : { status: BLOG_STATUS.PUBLISHED }),
-    });
+    if (userId) {
+      filters.createdBy = userId as any;
+    } else {
+      filters.status = BLOG_STATUS.PUBLISHED;
+    }
+
+    return await BlogsModel.findOne(filters);
   } catch (error) {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,

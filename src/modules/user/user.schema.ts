@@ -15,7 +15,7 @@ export const BlogValidationSchema = z.object({
     .min(20, { error: BlogValidationMessages.CONTENT_TOO_SHORT }),
 });
 
-export const PasswordResetValidationSchema = z.object({
+export const PasswordChangeValidationSchema = z.object({
   currentPassword: z
     .string()
     .min(1, { error: UserValidationMessages.CURRENT_PASSWORD_REQUIRED }),

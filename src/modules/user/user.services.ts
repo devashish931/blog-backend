@@ -1,4 +1,4 @@
-import UsersModel from "@db/models/auth.model";
+import UsersModel from "@db/models/users.model";
 import BlogsModel from "@db/models/blogs.model";
 import {
   getBlogsService,
@@ -9,9 +9,11 @@ import { IBlog } from "@shared/types/blog";
 import { StatusCodes } from "http-status-codes";
 import { nanoid } from "nanoid";
 import slugify from "slugify";
-import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "@configs/env";
+import { AppConfigs } from "@configs/env";
+import { QueryFilter } from "mongoose";
+import { redisClient } from "@db/connection";
+import { getRemainingTimeInSeconds } from "@shared/utils";
 
 export const getUserBlogsService = async (
   userId: string,
@@ -62,13 +64,13 @@ export const createUserBlogService = async (blog: IBlog, userId: string) => {
       ...blog,
       slug,
       status: BLOG_STATUS.DRAFT,
-      createdBy: userId,
+      createdBy: userId as any,
     });
   } catch (error) {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,
-      message: "Error fetching blog",
+      message: "Error creating blog",
       description: error,
     };
   }
@@ -80,13 +82,10 @@ export const updateUserBlogService = async (
   updateData: Partial<IBlog>,
 ) => {
   try {
-    return await BlogsModel.findOneAndUpdate(
-      { slug, createdBy: userId },
-      updateData,
-      {
-        new: true,
-      },
-    );
+    const filters: QueryFilter<IBlog> = { slug, createdBy: userId as any };
+    return await BlogsModel.findOneAndUpdate(filters, updateData, {
+      new: true,
+    });
   } catch (error) {
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
@@ -103,6 +102,7 @@ export const changePasswordService = async (
     newPassword,
   }: { currentPassword: string; newPassword: string },
   userId: string,
+  jwtData: { jti: string; exp: number } | null, // The jti of the current token, used to invalidate it after password change
 ) => {
   try {
     const user = await UsersModel.findOne({
@@ -110,24 +110,40 @@ export const changePasswordService = async (
     });
 
     const isCurrentPasswordValid =
-      user && (await bcrypt.compare(currentPassword, user?.password));
-    console.log("user", { isCurrentPasswordValid, currentPassword, user });
+      user && (await user.isValidPassword(currentPassword));
 
     if (!isCurrentPasswordValid) {
-      return null;
+      throw {
+        success: false,
+        status: StatusCodes.UNAUTHORIZED,
+        code: ErrorTypes.AuthenticationError,
+        message: "Current password is incorrect",
+      };
     }
 
     user.password = newPassword;
 
     await user.save();
 
-    const token = jwt.sign({ userId, email: user?.email }, JWT_SECRET, {
-      expiresIn: "1h",
-    });
-    return { token };
-  } catch (error) {
-    console.log("error", error);
+    const token = jwt.sign(
+      { userId, email: user?.email, jti: crypto.randomUUID() },
+      AppConfigs.JWT_SECRET,
+      {
+        expiresIn: "1h",
+      },
+    );
 
+    if (jwtData) {
+      await redisClient.set(`jwtBlacklist:${jwtData.jti}`, "1", {
+        expiration: {
+          value: getRemainingTimeInSeconds(jwtData.exp),
+          type: "EX",
+        },
+      });
+    }
+    return { token };
+  } catch (error: any) {
+    if (error?.status) throw error;
     throw {
       status: StatusCodes.INTERNAL_SERVER_ERROR,
       code: ErrorTypes.InternalServerError,

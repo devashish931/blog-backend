@@ -1,10 +1,27 @@
-export const PORT = process.env.PORT || 3000;
-export const DB_CONNECTION_STRING = process.env.DB_CONNECTION_STRING || "";
-export const DB_NAME = process.env.DB_NAME || "testBlogsDB";
-export const JWT_SECRET = process.env.JWT_SECRET || "";
-export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || "";
-export const REDIS_USERNAME = process.env.REDIS_USERNAME || "";
-export const REDIS_HOST = process.env.REDIS_HOST || "";
-export const MAIL_HOST = process.env.MAIL_HOST || "";
-export const MAIL_USER = process.env.MAIL_USER || "";
-export const MAIL_PASS = process.env.MAIL_PASS || "";
+const PORT = process.env.PORT || 3000;
+const DB_CONNECTION_STRING = process.env.DB_CONNECTION_STRING || "";
+const DB_NAME = process.env.DB_NAME || "testBlogsDB";
+const JWT_SECRET = process.env.JWT_SECRET || "";
+const REDIS_PASSWORD = process.env.REDIS_PASSWORD || "";
+const REDIS_USERNAME = process.env.REDIS_USERNAME || "";
+const REDIS_HOST = process.env.REDIS_HOST || "";
+const REDIS_PORT = (process.env.REDIS_PORT || 10740) as number;
+const MAIL_HOST = process.env.MAIL_HOST || "";
+const MAIL_USER = process.env.MAIL_USER || "";
+const MAIL_PASS = process.env.MAIL_PASS || "";
+const MAIL_PORT = process.env.MAIL_PORT || 465;
+
+export const AppConfigs = {
+  PORT,
+  DB_CONNECTION_STRING,
+  DB_NAME,
+  JWT_SECRET,
+  REDIS_PASSWORD,
+  REDIS_USERNAME,
+  REDIS_HOST,
+  REDIS_PORT,
+  MAIL_HOST,
+  MAIL_USER,
+  MAIL_PASS,
+  MAIL_PORT,
+};

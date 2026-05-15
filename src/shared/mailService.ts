@@ -1,19 +1,18 @@
-import { MAIL_HOST, MAIL_PASS, MAIL_USER } from "@configs/env";
+import { AppConfigs } from "@configs/env";
 import nodemailer from "nodemailer";
 import { EMAIL_TEMPLATES } from "./constants";
 import { TEmailTemplate } from "./types/common";
-
-console.log("MAIL", MAIL_HOST, MAIL_USER, MAIL_PASS);
+import SMTPTransport from "nodemailer/lib/smtp-transport";
 
 const transporter = nodemailer.createTransport({
-  host: MAIL_HOST,
-  port: 465,
+  host: AppConfigs.MAIL_HOST,
+  port: AppConfigs.MAIL_PORT,
   secure: true,
   auth: {
-    user: MAIL_USER,
-    pass: MAIL_PASS,
+    user: AppConfigs.MAIL_USER,
+    pass: AppConfigs.MAIL_PASS,
   },
-});
+} as SMTPTransport.Options);
 
 export const sendMail = async (
   targetMail: string,

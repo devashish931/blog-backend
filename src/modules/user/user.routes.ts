@@ -10,25 +10,29 @@ import {
 import validateData from "@middleware/validate.middleware";
 import {
   BlogValidationSchema,
-  PasswordResetValidationSchema,
+  PasswordChangeValidationSchema,
 } from "./user.schema";
+import { verifyJWTToken } from "@middleware/auth.middleware";
 
 const userRouter = Router();
 
+userRouter.use(verifyJWTToken);
+
 userRouter.post(
   "/password-change",
-  validateData(PasswordResetValidationSchema),
+  validateData(PasswordChangeValidationSchema),
   changePasswordController,
 );
 
 userRouter.post(
-  "/blog",
+  "/blogs",
   validateData(BlogValidationSchema),
   createUserBlogController,
 );
 userRouter.get("/blogs", getUserBlogListController);
-userRouter.get("/blog/:slug", getUserSingleBlogController);
-userRouter.patch("/blog/:slug/publish/", publishUserBlogController);
-userRouter.patch("/blog/:slug/unpublish/", unPublishUserBlogController);
+userRouter.get("/blogs/:slug", getUserSingleBlogController);
+
+userRouter.patch("/blogs/:slug/publish/", publishUserBlogController);
+userRouter.patch("/blogs/:slug/unpublish/", unPublishUserBlogController);
 
 export default userRouter;

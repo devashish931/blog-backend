@@ -21,7 +21,7 @@ export const RegistrationValidationSchema = z
       .string()
       .min(1, { error: UserValidationMessages.USERNAME_REQUIRED })
       .min(3, { error: UserValidationMessages.USERNAME_TOO_SHORT })
-      .max(50, { error: UserValidationMessages.USERNAME_TOO_SHORT }),
+      .max(50, { error: UserValidationMessages.USERNAME_TOO_LONG }),
     email: z
       .email({ error: UserValidationMessages.EMAIL_INVALID })
       .min(1, { error: UserValidationMessages.EMAIL_REQUIRED }),
@@ -33,7 +33,7 @@ export const RegistrationValidationSchema = z
       .string()
       .min(1, { error: UserValidationMessages.PASSWORD_REQUIRED })
       .min(8, { error: UserValidationMessages.PASSWORD_TOO_SHORT })
-      .max(32, { error: UserValidationMessages.PASSWORD_TOO_SHORT }),
+      .max(32, { error: UserValidationMessages.PASSWORD_TOO_LONG }),
     confirmPassword: z
       .string()
       .min(1, { error: UserValidationMessages.CONFIRM_PASSWORD_REQUIRED }),

@@ -24,7 +24,7 @@ export interface IUserModel extends Model<IUser, {}, IUserMethods> {
 
 export type TRegisterInput = Partial<IUser> & { otp: string };
 
-export type TOTPSendInput = Pick<IUser, "email">;
-export type TOTPVerifyInput = Pick<IUser, "email"> & { otp: string };
-
 export type TOTPPurpose = (typeof OTP_PURPOSE)[keyof typeof OTP_PURPOSE];
+
+export type TOTPSendInput = Pick<IUser, "email"> & { purpose: TOTPPurpose };
+export type TOTPVerifyInput = Pick<IUser, "email"> & { otp: string };
