@@ -15,6 +15,7 @@ import { QueryFilter } from "mongoose";
 import { redisClient } from "@db/connection";
 import { getRemainingTimeInSeconds } from "@shared/utils";
 import { AuthenticationError } from "@shared/error";
+import crypto from "crypto";
 
 export const getUserBlogsService = async (
   userId: string,

@@ -1,5 +1,5 @@
 import BlogsModel from "@db/models/blogs.model";
-import { BLOG_STATUS, ErrorTypes } from "@shared/enums";
+import { BLOG_STATUS } from "@shared/enums";
 import { IBlog } from "@shared/types/blog";
 import { sanitizeQuery } from "@shared/utils";
 import { StatusCodes } from "http-status-codes";
