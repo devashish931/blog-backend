@@ -11,11 +11,9 @@ import {
   updateUserBlogController,
 } from "./user.controller";
 import validateData from "@middleware/validate.middleware";
-import {
-  BlogValidationSchema,
-  PasswordChangeValidationSchema,
-} from "./user.schema";
+import { PasswordChangeValidationSchema } from "./user.schema";
 import { verifyJWTToken } from "@middleware/auth.middleware";
+import { BlogValidationSchema } from "@modules/blogs/blogs.schema";
 
 const userRouter = Router();
 
@@ -35,7 +33,11 @@ userRouter.post(
   createUserBlogController,
 );
 
-userRouter.patch("/blogs/:slug/update", updateUserBlogController);
+userRouter.patch(
+  "/blogs/:slug/update",
+  validateData(BlogValidationSchema),
+  updateUserBlogController,
+);
 
 userRouter.get("/blogs", getUserBlogListController);
 userRouter.get("/blogs/:slug", getUserSingleBlogController);

@@ -6,6 +6,7 @@ export interface IBlog {
   content: string;
   slug: string;
   status: BLOG_STATUS;
+  category: ObjectId;
   publishedAt: string | null;
   createdAt: string;
   createdBy: ObjectId;

@@ -28,6 +28,15 @@ export const BlogValidationMessages = {
   CONTENT_TOO_SHORT: "Content must be at least 20 characters",
 } as const;
 
+export const CategoryValidationMessages = {
+  NAME_REQUIRED: "Title is required",
+  NAME_TOO_SHORT: "Title must be at least 3 characters",
+  SLUG_TOO_SHORT: "Slug must be at least 3 characters",
+  SLUG_INVALID: "slug is invalid",
+  DESCRIPTION_REQUIRED: "Content is required",
+  DESCRIPTION_TOO_SHORT: "Content must be at least 20 characters",
+} as const;
+
 export const OTP_PURPOSE = {
   EmailVerification: "email_verification",
   PasswordReset: "password_reset",

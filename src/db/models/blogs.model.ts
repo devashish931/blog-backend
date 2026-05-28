@@ -24,6 +24,11 @@ export const BlogSchema = new Schema<IBlog>(
       type: Types.ObjectId,
       ref: Collections.Users,
     },
+    category: {
+      type: Types.ObjectId,
+      ref: Collections.Categories,
+      required: true,
+    },
   },
   { timestamps: true },
 );
