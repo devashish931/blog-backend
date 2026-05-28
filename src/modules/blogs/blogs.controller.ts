@@ -1,7 +1,14 @@
 import { RequestHandler } from "express";
-import { getBlogsService, getSingleBlogService } from "./blogs.services";
+import {
+  getBlogsService,
+  getSingleBlogService,
+  createBlogService,
+  updateBlogService,
+  deleteBlogService,
+} from "./blogs.services";
 import { StatusCodes } from "http-status-codes";
 import { transformBlogData, transformBlogsListData } from "@shared/transform";
+import { BLOG_STATUS } from "@shared/enums";
 
 export const getBlogListController: RequestHandler = async (req, res, next) => {
   try {
@@ -36,6 +43,190 @@ export const getSingleBlogController: RequestHandler = async (
     return res
       .status(StatusCodes.OK)
       .json({ success: true, data: transformBlogData(blog) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyBlogsController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+    const options = req.query || {};
+
+    const { blogs, pagination } = await getBlogsService(
+      { ...options, createdBy: userId },
+      false,
+    );
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: { blogs: transformBlogsListData(blogs), pagination },
+      message: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyBlogController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const blog = await getSingleBlogService(blogSlug, userId);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createBlogController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+
+    const blog = await createBlogService(req.body, userId);
+    const { title, content, status, slug } = blog;
+    res.status(StatusCodes.CREATED).json({
+      success: true,
+      data: { title, content, status, slug },
+      message: "Blog created successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateBlogController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const currentTime = new Date().toISOString();
+    const blog = await updateBlogService(blogSlug, userId, {
+      ...req.body,
+      updatedAt: currentTime,
+    });
+
+    if (!blog) {
+      return res
+        .status(StatusCodes.NOT_FOUND)
+        .json({ success: false, data: null, message: "Blog not found" });
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: "Blog updated successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteBlogController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const blog = await deleteBlogService(blogSlug, userId);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: "Blog deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const publishBlogController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const currentTime = new Date().toISOString();
+    const blog = await updateBlogService(blogSlug, userId, {
+      status: BLOG_STATUS.PUBLISHED,
+      publishedAt: currentTime,
+    });
+
+    if (!blog) {
+      return res
+        .status(StatusCodes.NOT_FOUND)
+        .json({ success: false, data: null, message: "Blog publish failed" });
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: "Blog published successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const unpublishBlogController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const blog = await updateBlogService(blogSlug, userId, {
+      status: BLOG_STATUS.DRAFT,
+      publishedAt: null,
+    });
+
+    if (!blog) {
+      return res
+        .status(StatusCodes.NOT_FOUND)
+        .json({ success: false, data: null, message: "Blog unpublish failed" });
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: "Blog unpublished successfully",
+    });
   } catch (error) {
     next(error);
   }

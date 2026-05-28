@@ -3,6 +3,7 @@ import express from "express";
 import { errorMiddleware } from "@middleware/error.middleware";
 import authRouter from "@modules/auth/auth.routes";
 import blogsRouter from "@modules/blogs/blogs.routes";
+import categoriesRouter from "@modules/category/category.routes";
 import userRouter from "@modules/user/user.routes";
 import cors from "cors";
 
@@ -12,15 +13,16 @@ app.use(cors());
 
 app.use(express.json());
 
-app.get("/", (req, res) => {
+app.get("/", (_req, res) => {
   res.send("This is a test Blogs app");
 });
 
-app.use("/auth", authRouter);
+const API_PREFIX = "/api/v1";
 
-app.use("/blogs", blogsRouter);
-
-app.use("/my", userRouter);
+app.use(`${API_PREFIX}/auth`, authRouter);
+app.use(`${API_PREFIX}/blogs`, blogsRouter);
+app.use(`${API_PREFIX}/me`, userRouter);
+app.use(`${API_PREFIX}/categories`, categoriesRouter);
 
 app.use(errorMiddleware);
 

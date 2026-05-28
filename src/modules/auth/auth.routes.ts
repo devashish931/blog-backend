@@ -22,7 +22,7 @@ authRouter.post(
   registerController,
 );
 authRouter.post(
-  "/register/otp/send",
+  "/register/otp",
   validateData(OtpSendValidationSchema),
   OTPSendController,
 );

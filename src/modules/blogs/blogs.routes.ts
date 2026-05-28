@@ -2,11 +2,44 @@ import { Router } from "express";
 import {
   getBlogListController,
   getSingleBlogController,
+  getMyBlogsController,
+  getMyBlogController,
+  createBlogController,
+  updateBlogController,
+  deleteBlogController,
+  publishBlogController,
+  unpublishBlogController,
 } from "./blogs.controller";
+import validateData from "@middleware/validate.middleware";
+import { BlogValidationSchema } from "./blogs.schema";
+import { verifyJWTToken } from "@middleware/auth.middleware";
 
 const blogsRouter = Router();
 
 blogsRouter.get("/", getBlogListController);
+
+// /mine must be before /:slug to avoid Express matching "mine" as a slug param
+blogsRouter.get("/mine", verifyJWTToken, getMyBlogsController);
+blogsRouter.get("/mine/:slug", verifyJWTToken, getMyBlogController);
+
 blogsRouter.get("/:slug", getSingleBlogController);
+
+blogsRouter.use(verifyJWTToken);
+
+blogsRouter.post(
+  "/",
+
+  validateData(BlogValidationSchema),
+  createBlogController,
+);
+blogsRouter.patch(
+  "/:slug",
+
+  validateData(BlogValidationSchema),
+  updateBlogController,
+);
+blogsRouter.delete("/:slug", deleteBlogController);
+blogsRouter.patch("/:slug/publish", publishBlogController);
+blogsRouter.patch("/:slug/unpublish", unpublishBlogController);
 
 export default blogsRouter;
