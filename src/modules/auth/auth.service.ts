@@ -80,7 +80,7 @@ export const OTPSendService = async (data: TOTPSendInput) => {
     expiration: { type: "EX", value: 300 },
   });
   await sendEmailVerificationOTP(email, otp);
-  return null;
+  return { otp };
 };
 
 export const logoutService = async (

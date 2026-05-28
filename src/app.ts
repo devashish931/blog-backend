@@ -2,11 +2,13 @@ import express from "express";
 
 import { errorMiddleware } from "@middleware/error.middleware";
 import authRouter from "@modules/auth/auth.routes";
-import { verifyJWTToken } from "@middleware/auth.middleware";
 import blogsRouter from "@modules/blogs/blogs.routes";
 import userRouter from "@modules/user/user.routes";
+import cors from "cors";
 
 const app = express();
+
+app.use(cors());
 
 app.use(express.json());
 

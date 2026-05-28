@@ -23,7 +23,6 @@ export const BlogSchema = new Schema<IBlog>(
     updatedBy: {
       type: Types.ObjectId,
       ref: Collections.Users,
-      required: true,
     },
   },
   { timestamps: true },

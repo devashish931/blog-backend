@@ -16,6 +16,7 @@ import { redisClient } from "@db/connection";
 import { getRemainingTimeInSeconds } from "@shared/utils";
 import { AuthenticationError } from "@shared/error";
 import crypto from "crypto";
+import { transformUserData } from "@shared/transform";
 
 export const getUserBlogsService = async (
   userId: string,
@@ -31,16 +32,25 @@ export const getUserSingleBlogService = async (
   return getSingleBlogService(slug, userId);
 };
 
+export const deleteUserBlogService = async (slug: string, userId: string) => {
+  const isUserOwner = !!(await getSingleBlogService(slug, userId));
+  if (!isUserOwner) {
+    throw new AuthenticationError("You are not authorized to delete this blog");
+  }
+
+  return await BlogsModel.findOneAndDelete({ slug, createdBy: userId as any });
+};
+
 export const createUserBlogService = async (blog: IBlog, userId: string) => {
   let isSlugUnique = false;
-  let slug = slugify(blog.title);
+  let slug = slugify(blog.title, { lower: true });
 
   while (!isSlugUnique) {
     const _blog = await BlogsModel.findOne({ slug });
     if (!_blog) {
       isSlugUnique = true;
     } else {
-      slug = slugify(`${blog.title}-${nanoid(4)}`);
+      slug = slugify(`${blog.title}-${nanoid(4)}`, { lower: true });
     }
   }
   return await BlogsModel.create({
@@ -57,9 +67,13 @@ export const updateUserBlogService = async (
   updateData: Partial<IBlog>,
 ) => {
   const filters: QueryFilter<IBlog> = { slug, createdBy: userId as any };
-  return await BlogsModel.findOneAndUpdate(filters, updateData, {
-    new: true,
-  });
+  return await BlogsModel.findOneAndUpdate(
+    filters,
+    { ...updateData, updatedBy: userId as any },
+    {
+      new: true,
+    },
+  );
 };
 
 export const changePasswordService = async (
@@ -102,4 +116,15 @@ export const changePasswordService = async (
     });
   }
   return { token };
+};
+
+export const getMyInfoService = async (userId: string) => {
+  const user = await UsersModel.findOne(
+    {
+      _id: userId,
+    },
+    { password: false },
+  );
+
+  return { ...transformUserData(user) };
 };

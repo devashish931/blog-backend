@@ -3,6 +3,8 @@ import { StatusCodes } from "http-status-codes";
 import {
   changePasswordService,
   createUserBlogService,
+  deleteUserBlogService,
+  getMyInfoService,
   getUserBlogsService,
   getUserSingleBlogService,
   updateUserBlogService,
@@ -61,6 +63,33 @@ export const getUserSingleBlogController: RequestHandler = async (
   }
 };
 
+export const deleteUserBlogController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const blog = await deleteUserBlogService(blogSlug, userId);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: "Blog deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const createUserBlogController: RequestHandler = async (
   req,
   res,
@@ -68,12 +97,52 @@ export const createUserBlogController: RequestHandler = async (
 ) => {
   try {
     const userId = req.userId || "";
+
     const blog = await createUserBlogService(req.body, userId);
     const { title, content, status, slug } = blog;
     res.status(StatusCodes.CREATED).json({
       success: true,
       data: { title, content, status, slug },
       message: "Blog created successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateUserBlogController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const blogData = req.body || {};
+
+    const currentTime = new Date().toISOString();
+    const blog = await updateUserBlogService(blogSlug, userId, {
+      ...blogData,
+      updatedAt: currentTime,
+    });
+
+    if (!blog) {
+      return res
+        .status(StatusCodes.NOT_FOUND)
+        .json({ success: false, data: null, message: "Blog publish failed" });
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: "Blog published successfully",
     });
   } catch (error) {
     next(error);
@@ -168,6 +237,22 @@ export const changePasswordController: RequestHandler = async (
       success: true,
       data,
       message: "Password changed successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyInfoController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+
+    const data = await getMyInfoService(userId);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "User Info fetched successfully",
     });
   } catch (error) {
     next(error);
