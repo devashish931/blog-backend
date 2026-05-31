@@ -1,16 +1,16 @@
 import { BLOG_STATUS } from "@shared/enums";
-import { type ObjectId } from "mongoose";
+import { Types } from "mongoose";
 
 export interface IBlog {
   title: string;
   content: string;
   slug: string;
   status: BLOG_STATUS;
-  category: ObjectId;
+  category: Types.ObjectId;
   publishedAt: string | null;
   createdAt: string;
-  createdBy: ObjectId;
-  updatedBy: ObjectId;
+  createdBy: Types.ObjectId;
+  updatedBy: Types.ObjectId;
 }
 
 export interface IBlogBody {

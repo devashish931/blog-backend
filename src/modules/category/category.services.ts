@@ -11,10 +11,10 @@ export const getCategoriesService = async (
 ) => {
   const {
     page = 1,
-    sort = "-createdAt",
+    sort = { createdAt: -1 },
     limit = 50,
     search = "",
-  } = sanitizeQuery({ ...options });
+  } = sanitizeQuery({ ...options }, {}, "name");
 
   const filters: Record<string, any> = {};
   if (onlyActive) filters.isActive = true;

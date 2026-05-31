@@ -32,6 +32,7 @@ export const CategorySchema = new Schema<
   { timestamps: true },
 );
 
+CategorySchema.index({ name: 1 });
 const CategoryModel = mongoose.model(Collections.Categories, CategorySchema);
 
 export default CategoryModel;

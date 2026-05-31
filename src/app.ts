@@ -6,12 +6,14 @@ import blogsRouter from "@modules/blogs/blogs.routes";
 import categoriesRouter from "@modules/category/category.routes";
 import userRouter from "@modules/user/user.routes";
 import cors from "cors";
+import { logger } from "@middleware/logger.middleware";
 
 const app = express();
 
 app.use(cors());
 
 app.use(express.json());
+app.use(logger);
 
 app.get("/", (_req, res) => {
   res.send("This is a test Blogs app");

@@ -33,6 +33,8 @@ export const BlogSchema = new Schema<IBlog>(
   { timestamps: true },
 );
 
+BlogSchema.index({ title: 1 });
+
 const BlogsModel = mongoose.model(Collections.Blogs, BlogSchema);
 
 export default BlogsModel;

@@ -2,7 +2,11 @@ import BlogsModel from "@db/models/blogs.model";
 import UsersModel from "@db/models/users.model";
 import { BLOG_STATUS, Collections } from "@shared/enums";
 import { IBlog, IBlogBody } from "@shared/types/blog";
-import { parseSortString, sanitizeQuery } from "@shared/utils";
+import {
+  parseSortString,
+  resolveCategoryId,
+  sanitizeQuery,
+} from "@shared/utils";
 import { AuthenticationError, ValidationError } from "@shared/error";
 import { PipelineStage, QueryFilter, Types } from "mongoose";
 import { nanoid } from "nanoid";
@@ -27,12 +31,13 @@ export const getBlogsService = async (
 ) => {
   const {
     page = 1,
-    sort = "-createdAt",
+    sort = { createdAt: -1 },
     limit = 50,
     search = "",
     createdBy,
     author,
     category,
+    dateRange,
     status,
   } = sanitizeQuery(
     { ...options },
@@ -41,7 +46,9 @@ export const getBlogsService = async (
       createdBy: { type: "string" },
       author: { type: "string" },
       category: { type: "string" },
+      dateRange: { type: "string" },
     },
+    "title",
   );
 
   const [authorDoc, categoryDoc] = await Promise.all([
@@ -72,42 +79,20 @@ export const getBlogsService = async (
   }
   if (categoryDoc) filters.category = categoryDoc._id;
 
-  const pipeline: PipelineStage[] = [
-    { $match: filters },
-    {
-      $facet: {
-        data: [
-          { $sort: parseSortString(sort) },
-          { $skip: (page - 1) * limit },
-          { $limit: limit },
-          // Population runs only on the page slice, not the full result set
-          {
-            $lookup: {
-              from: Collections.Users,
-              localField: "createdBy",
-              foreignField: "_id",
-              as: "createdBy",
-            },
-          },
-          { $unwind: { path: "$createdBy", preserveNullAndEmptyArrays: true } },
-          {
-            $lookup: {
-              from: Collections.Categories,
-              localField: "category",
-              foreignField: "_id",
-              as: "category",
-            },
-          },
-          { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-        ],
-        totalEntries: [{ $count: "count" }],
-      },
-    },
-  ];
+  if (dateRange) {
+    filters.createdAt = dateRange;
+  }
 
-  const [result] = await BlogsModel.aggregate(pipeline);
-  const blogs = result?.data ?? [];
-  const totalEntries = result?.totalEntries?.[0]?.count ?? 0;
+  const [blogs, totalEntries] = await Promise.all([
+    BlogsModel.find(filters)
+      .sort(sort)
+      .collation({ locale: "en", strength: 2 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate(["createdBy", "category"]),
+    BlogsModel.countDocuments(filters),
+  ]);
+
   const totalPages = Math.ceil(totalEntries / limit);
 
   return {
@@ -152,16 +137,11 @@ export const createBlogService = async (blog: IBlogBody, userId: string) => {
     }
   }
   const { category, ...restBlog } = blog;
-  const categoryDoc = await CategoryModel.findOne({
-    slug: category as string,
-    // isActive: true,
-  });
-  if (!categoryDoc) {
-    throw new ValidationError("Selected category is invalid", []);
-  }
+  const categoryId = await resolveCategoryId(category);
+
   return await BlogsModel.create({
     ...restBlog,
-    category: categoryDoc._id as any,
+    category: categoryId as any,
     slug,
     status: BLOG_STATUS.DRAFT,
     createdBy: userId as any,
@@ -174,9 +154,17 @@ export const updateBlogService = async (
   updateData: Partial<IBlog>,
 ) => {
   const filters: QueryFilter<IBlog> = { slug, createdBy: userId as any };
+
+  const _updateData = { ...updateData };
+  if (_updateData?.category) {
+    _updateData.category = await resolveCategoryId(
+      _updateData?.category as unknown as string,
+    );
+  }
+
   return await BlogsModel.findOneAndUpdate(
     filters,
-    { ...updateData, updatedBy: userId as any },
+    { ..._updateData, updatedBy: userId as any },
     { new: true },
   );
 };
