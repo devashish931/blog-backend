@@ -1,4 +1,8 @@
-import { OTP_PURPOSE, UserValidationMessages } from "@shared/constants";
+import {
+  OTP_PURPOSE,
+  UserValidationMessages,
+  Validations,
+} from "@shared/constants";
 import z from "zod";
 
 export const LoginValidationSchema = z.object({
@@ -33,11 +37,7 @@ export const RegistrationValidationSchema = z
       .string()
       .nonempty({ error: UserValidationMessages.OTP_REQUIRED })
       .length(4, { error: UserValidationMessages.OTP_INCORRECT_LENGTH }),
-    password: z
-      .string()
-      .nonempty({ error: UserValidationMessages.PASSWORD_REQUIRED })
-      .min(8, { error: UserValidationMessages.PASSWORD_TOO_SHORT })
-      .max(32, { error: UserValidationMessages.PASSWORD_TOO_LONG }),
+    password: Validations?.password,
     confirmPassword: z
       .string()
       .nonempty({ error: UserValidationMessages.CONFIRM_PASSWORD_REQUIRED }),
@@ -54,6 +54,12 @@ export const OtpSendValidationSchema = z.object({
   purpose: z.enum(Object.values(OTP_PURPOSE)),
 });
 
+export const ForgotPasswordValidationSchema = z.object({
+  email: z
+    .email({ error: UserValidationMessages.EMAIL_INVALID })
+    .min(1, { error: UserValidationMessages.EMAIL_REQUIRED }),
+});
+
 export const OtpVerifyValidationSchema = z.object({
   email: z
     .email({ error: UserValidationMessages.EMAIL_INVALID })
@@ -64,3 +70,19 @@ export const OtpVerifyValidationSchema = z.object({
     .length(4, { error: UserValidationMessages.OTP_INCORRECT_LENGTH }),
   purpose: z.enum(Object.values(OTP_PURPOSE)),
 });
+
+export const PasswordResetValidationSchema = z
+  .object({
+    token: z.string().nonempty(),
+    newPassword: Validations?.password,
+    confirmNewPassword: z.string().nonempty({
+      error: UserValidationMessages.CONFIRM_NEW_PASSWORD_REQUIRED,
+    }),
+  })
+  .refine(
+    ({ newPassword, confirmNewPassword }) => newPassword === confirmNewPassword,
+    {
+      error: UserValidationMessages.CONFIRM_NEW_PASSWORD_MISMATCH,
+      path: ["confirmNewPassword"],
+    },
+  );

@@ -9,8 +9,12 @@ export const transformBlogData = (
   if (!blog) return null;
   const blogObj = blog.toObject ? blog.toObject() : blog;
 
-  const { _id, __v, ...restBlog } = blogObj;
-  return restBlog;
+  const { _id, __v, category, createdBy, ...restBlog } = blogObj;
+  return {
+    ...restBlog,
+    category: transformCategoryData(category),
+    author: transformUserData(createdBy),
+  };
 };
 
 export const transformCategoryData = (
@@ -19,8 +23,8 @@ export const transformCategoryData = (
   if (!category) return null;
   const categoryObj = category.toObject ? category.toObject() : category;
 
-  const { _id, __v, ...restCategory } = categoryObj;
-  return restCategory;
+  const { _id, __v, name, slug } = categoryObj;
+  return { name, slug };
 };
 
 export const transformBlogsListData = (blogs: Record<string, any>[]) => {
@@ -37,8 +41,8 @@ export const transformUserData = (
   user: Document<IUser> | Record<string, any> | null,
 ) => {
   if (!user) return null;
-  const blogObj = user.toObject ? user.toObject() : user;
+  const userObj = user.toObject ? user.toObject() : user;
 
-  const { _id, __v, ...restBlog } = blogObj;
+  const { _id, __v, ...restBlog } = userObj;
   return restBlog;
 };

@@ -1,10 +1,12 @@
 import { NextFunction, Request, Response } from "express";
 
 import {
+  forgotPasswordService,
   loginService,
   logoutService,
   OTPSendService,
   registerService,
+  resetPasswordService,
 } from "./auth.service";
 import { StatusCodes } from "http-status-codes";
 
@@ -50,6 +52,42 @@ export const OTPSendController = async (
     return res
       .status(StatusCodes.OK)
       .json({ success: true, data, message: "OTP sent" });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const forgotPasswordController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const data = await forgotPasswordService(req.body);
+    return res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "If Email registered, Password reset link sent.",
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const resetPasswordController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    console.log("req", req.body);
+
+    const data = await resetPasswordService(req.body);
+    return res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "Password reset successful.",
+    });
   } catch (error) {
     return next(error);
   }

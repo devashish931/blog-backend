@@ -19,13 +19,14 @@ export const CategorySchema = new Schema<
     slug: {
       type: String,
       required: true,
+      unique: true,
     },
     description: {
       type: String,
     },
     isActive: {
       type: Boolean,
-      isRequired: true,
+      required: true,
     },
   },
   { timestamps: true },

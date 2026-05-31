@@ -15,5 +15,6 @@ export const CategoryValidationSchema = z.object({
     .min(3, { error: CategoryValidationMessages.SLUG_TOO_SHORT })
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
       error: CategoryValidationMessages.SLUG_INVALID,
-    }),
+    })
+    .optional(),
 });

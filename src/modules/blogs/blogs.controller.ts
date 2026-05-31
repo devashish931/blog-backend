@@ -231,3 +231,75 @@ export const unpublishBlogController: RequestHandler = async (
     next(error);
   }
 };
+
+export const archiveBlogController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const blog = await updateBlogService(blogSlug, userId, {
+      status: BLOG_STATUS.ARCHIVED,
+      publishedAt: null,
+    });
+
+    if (!blog) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+        success: false,
+        data: null,
+        message: "Blog shift to archive failed",
+      });
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: "Blog shifted to archive successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const unarchiveBlogController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    const blog = await updateBlogService(blogSlug, userId, {
+      status: BLOG_STATUS.DRAFT,
+      publishedAt: null,
+    });
+
+    if (!blog) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+        success: false,
+        data: null,
+        message: "Blog removal from archive failed",
+      });
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: transformBlogData(blog),
+      message: "Blog removed from archive successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -1,15 +1,19 @@
 import express from "express";
 import validateData from "@middleware/validate.middleware";
 import {
+  ForgotPasswordValidationSchema,
   LoginValidationSchema,
   OtpSendValidationSchema,
+  PasswordResetValidationSchema,
   RegistrationValidationSchema,
 } from "./auth.schema";
 import {
+  forgotPasswordController,
   loginController,
   logoutController,
   OTPSendController,
   registerController,
+  resetPasswordController,
 } from "./auth.controller";
 import { verifyJWTToken } from "@middleware/auth.middleware";
 
@@ -25,6 +29,18 @@ authRouter.post(
   "/register/otp",
   validateData(OtpSendValidationSchema),
   OTPSendController,
+);
+
+authRouter.post(
+  "/forgot-password",
+  validateData(ForgotPasswordValidationSchema),
+  forgotPasswordController,
+);
+
+authRouter.post(
+  "/reset-password",
+  validateData(PasswordResetValidationSchema),
+  resetPasswordController,
 );
 
 authRouter.post("/logout", verifyJWTToken, logoutController);

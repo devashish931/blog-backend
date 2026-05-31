@@ -1,3 +1,5 @@
+import z from "zod";
+
 export const UserValidationMessages = {
   EMAIL_REQUIRED: "Email is required",
   EMAIL_INVALID: "Please enter a valid email address",
@@ -6,6 +8,13 @@ export const UserValidationMessages = {
   PASSWORD_MISMATCH: "Passwords doesn't match",
   PASSWORD_TOO_SHORT: "Password must be at least 8 characters",
   PASSWORD_TOO_LONG: "Password must be at less than or equal to 32 character",
+  PASSWORD_NO_UPPERCASE_LETTER:
+    "Password must contain at least one uppercase letter",
+  PASSWORD_NO_LOWERCASE_LETTER:
+    "Password must contain at least one lowercase letter",
+  PASSWORD_NO_NUMBER: "Password must contain at least one number",
+  PASSWORD_NO_SPECIAL_LETTER:
+    "Password must contain at least one special character",
   USERNAME_REQUIRED: "Username is required",
   USERNAME_TOO_SHORT: "Username must be at least 3 characters",
   USERNAME_TOO_LONG: "Username must be at less than or equal to 32 character",
@@ -19,6 +28,9 @@ export const UserValidationMessages = {
   NEW_PASSWORD_TOO_SHORT: "New Password must be at least 8 characters",
   NEW_PASSWORD_TOO_LONG:
     "New Password must be at less than or equal to 32 character",
+  CONFIRM_NEW_PASSWORD_REQUIRED: "Confirm password is required",
+  CONFIRM_NEW_PASSWORD_MISMATCH:
+    "Confirm password doesn't match with New password",
 } as const;
 
 export const BlogValidationMessages = {
@@ -26,6 +38,7 @@ export const BlogValidationMessages = {
   TITLE_TOO_SHORT: "Title must be at least 8 characters",
   CONTENT_REQUIRED: "Content is required",
   CONTENT_TOO_SHORT: "Content must be at least 20 characters",
+  CATEGORY_REQUIRED: "Category is required",
 } as const;
 
 export const CategoryValidationMessages = {
@@ -49,8 +62,26 @@ export const EMAIL_TEMPLATES = {
   },
   RESET: {
     subject: "Reset your password",
-    text: "Hi {{name}}, use the code {{code}} to reset your password. If you didn't request this, ignore this email.",
+    text: "Hi {{name}}, use the link {{link}} to reset your password. If you didn't request this, please report.",
   },
 };
 
 export const MongoDB_ERROR_CODES = [11000];
+
+export const Validations = {
+  password: z
+    .string()
+    .nonempty({ error: UserValidationMessages.PASSWORD_REQUIRED })
+    .min(8, { error: UserValidationMessages.PASSWORD_TOO_SHORT })
+    .regex(/[A-Z]/, {
+      error: UserValidationMessages.PASSWORD_NO_UPPERCASE_LETTER,
+    })
+    .regex(/[a-z]/, {
+      error: UserValidationMessages.PASSWORD_NO_LOWERCASE_LETTER,
+    })
+    .regex(/[0-9]/, { error: UserValidationMessages.PASSWORD_NO_NUMBER })
+    .regex(/[^a-zA-Z0-9]/, {
+      error: UserValidationMessages.PASSWORD_NO_SPECIAL_LETTER,
+    })
+    .max(32, { error: UserValidationMessages.PASSWORD_TOO_LONG }),
+};

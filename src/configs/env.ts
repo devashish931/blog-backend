@@ -12,6 +12,7 @@ const MAIL_PASS = process.env.MAIL_PASS || "";
 const MAIL_PORT = process.env.MAIL_PORT || 465;
 const NODE_ENV = process.env.NODE_ENV || "production";
 const JWT_EXPIRATION = process.env.JWT_EXPIRATION || "1h";
+const APP_URL = process.env.APP_URL || "http://localhost:3000";
 
 export const AppConfigs = {
   PORT,
@@ -28,4 +29,5 @@ export const AppConfigs = {
   MAIL_PORT,
   NODE_ENV,
   JWT_EXPIRATION,
+  APP_URL,
 };

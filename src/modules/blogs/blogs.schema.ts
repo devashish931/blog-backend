@@ -10,4 +10,7 @@ export const BlogValidationSchema = z.object({
     .string()
     .min(1, { error: BlogValidationMessages.CONTENT_REQUIRED })
     .min(20, { error: BlogValidationMessages.CONTENT_TOO_SHORT }),
+  category: z
+    .string()
+    .nonempty({ error: BlogValidationMessages.CATEGORY_REQUIRED }),
 });

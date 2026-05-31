@@ -13,18 +13,25 @@ export const getCategoriesService = async (
     page = 1,
     sort = "-createdAt",
     limit = 50,
-    ...restQuery
-  } = sanitizeQuery({
-    ...options,
-    ...(onlyActive ? { isActive: true } : {}),
-  });
+    search = "",
+  } = sanitizeQuery({ ...options });
+
+  const filters: Record<string, any> = {};
+  if (onlyActive) filters.isActive = true;
+  if (search) {
+    const pattern = new RegExp(search, "i");
+    filters.$or = [
+      { name: { $regex: pattern } },
+      { description: { $regex: pattern } },
+    ];
+  }
 
   const [categories, totalEntries] = await Promise.all([
-    CategoryModel.find({ ...restQuery })
+    CategoryModel.find(filters)
       .sort(sort)
       .skip((page - 1) * limit)
       .limit(limit),
-    CategoryModel.countDocuments(restQuery),
+    CategoryModel.countDocuments(filters),
   ]);
 
   const totalPages = Math.ceil(totalEntries / limit);
@@ -58,6 +65,7 @@ export const createCategoryService = async (category: ICategory) => {
   }
   return await CategoryModel.create({
     ...category,
+    isActive: false,
     slug,
   });
 };

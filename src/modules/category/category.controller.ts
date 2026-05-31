@@ -12,9 +12,12 @@ export const getCategoryListController: RequestHandler = async (
   next,
 ) => {
   try {
-    const options = req.query || {};
-
-    const { categories, pagination } = await getCategoriesService(options);
+    const { active, ...options } = req.query || {};
+    const onlyActive = active === "1";
+    const { categories, pagination } = await getCategoriesService(
+      options,
+      onlyActive,
+    );
 
     const transformedCategories = transformCategoryListData(categories);
     return res.status(StatusCodes.OK).json({

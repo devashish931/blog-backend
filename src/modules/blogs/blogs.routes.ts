@@ -9,6 +9,8 @@ import {
   deleteBlogController,
   publishBlogController,
   unpublishBlogController,
+  archiveBlogController,
+  unarchiveBlogController,
 } from "./blogs.controller";
 import validateData from "@middleware/validate.middleware";
 import { BlogValidationSchema } from "./blogs.schema";
@@ -41,5 +43,7 @@ blogsRouter.patch(
 blogsRouter.delete("/:slug", deleteBlogController);
 blogsRouter.patch("/:slug/publish", publishBlogController);
 blogsRouter.patch("/:slug/unpublish", unpublishBlogController);
+blogsRouter.patch("/:slug/archive", archiveBlogController);
+blogsRouter.patch("/:slug/unarchive", unarchiveBlogController);
 
 export default blogsRouter;

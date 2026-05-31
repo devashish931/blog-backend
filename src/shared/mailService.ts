@@ -17,10 +17,15 @@ const transporter = nodemailer.createTransport({
 export const sendMail = async (
   targetMail: string,
   templateKey: TEmailTemplate,
-  { name = "User", otp }: { name?: string; otp: string },
+  replaceValues: Record<string, any>,
 ) => {
   const { subject, text } = EMAIL_TEMPLATES[templateKey];
-  const replacedText = text.replace("{{name}}", name).replace("{{code}}", otp);
+  const replacedText = Object.entries(replaceValues)?.reduce(
+    (acc, [key, value]) => {
+      return acc.replace(`{{${key}}}`, value);
+    },
+    text,
+  );
 
   return await transporter.sendMail({
     from: '"TestNotes" <no-reply@yourapp.com>',
@@ -35,4 +40,11 @@ export const sendEmailVerificationOTP = async (
   otp: string,
 ) => {
   return sendMail(targetMail, "VERIFY", { otp });
+};
+
+export const sendPasswordResetLink = async (
+  targetMail: string,
+  { name, link }: { name: string; link: string },
+) => {
+  return sendMail(targetMail, "RESET", { name, link });
 };

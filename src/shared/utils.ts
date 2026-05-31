@@ -2,6 +2,7 @@ import { StatusCodes } from "http-status-codes";
 import { ErrorTypes } from "./enums";
 import crypto from "crypto";
 import { ConflictError } from "./error";
+import { TQueryOption } from "./types/common";
 
 export const generateErrorFromMongoDBError = (
   error: any,
@@ -45,28 +46,25 @@ const getParsedValidValue = (
   }
 };
 
-export const sanitizeQuery = (query: Record<string, any>) => {
-  const sanitizedQueries: Record<string, any> = {};
-
-  // ISSUE: Allowed query fields are hardcoded to blog-specific params (status, createdBy, etc.).
-  // This makes sanitizeQuery non-reusable. Consider accepting the allowedOptions map
-  // as a parameter so it can work across different resource types.
-  const allowedOptions: Record<
-    string,
-    { type: "string" | "number" | "boolean" }
-  > = {
-    status: { type: "string" },
+export const sanitizeQuery = (
+  query: Record<string, any>,
+  allowedOptions: Record<string, TQueryOption> = {},
+) => {
+  const commonOptions = {
     page: { type: "number" },
-    // ISSUE: sort is passed through as a raw string and used directly in BlogsModel.find().sort(sort).
-    // Accepting arbitrary sort values from query params is a potential injection risk.
-    // Validate against a whitelist of allowed sort fields.
+    search: { type: "string" },
     sort: { type: "string" },
     limit: { type: "number" },
-    createdBy: { type: "string" },
+  } as const;
+  const sanitizedQueries: Record<string, any> = {};
+
+  const allAllowedOptions: Record<string, TQueryOption> = {
+    ...commonOptions,
+    ...(allowedOptions ?? {}),
   };
 
   Object.entries(query).forEach(([key, value]) => {
-    const optionData = allowedOptions[key];
+    const optionData = allAllowedOptions[key];
     if (!optionData || value == null) return;
 
     const { isValid, value: _value } = getParsedValidValue(
@@ -108,4 +106,9 @@ export const checkIfEnvVarsDefined = (envs: Record<string, any>) => {
 export const getRemainingTimeInSeconds = (futureTimestamp: number): number => {
   const currentTime = Math.floor(Date.now() / 1000);
   return Math.max(futureTimestamp - currentTime, 1);
+};
+
+export const parseSortString = (sort: string): Record<string, 1 | -1> => {
+  const desc = sort.startsWith("-");
+  return { [sort.replace(/^-/, "")]: desc ? -1 : 1 };
 };

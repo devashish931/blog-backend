@@ -47,9 +47,3 @@ export class ConflictError extends AppError {
     super(StatusCodes.CONFLICT, ErrorTypes.ConflictError, message);
   }
 }
-
-export class MissingFieldError extends AppError {
-  constructor(message: string) {
-    super(StatusCodes.BAD_REQUEST, ErrorTypes.MissingFieldError, message);
-  }
-}

@@ -2,9 +2,14 @@ import { Router } from "express";
 import {
   changePasswordController,
   getMyInfoController,
+  getMyStatsController,
+  updateMyInfoController,
 } from "./user.controller";
 import validateData from "@middleware/validate.middleware";
-import { PasswordChangeValidationSchema } from "./user.schema";
+import {
+  PasswordChangeValidationSchema,
+  UserUpdateValidationSchema,
+} from "./user.schema";
 import { verifyJWTToken } from "@middleware/auth.middleware";
 
 const userRouter = Router();
@@ -18,5 +23,11 @@ userRouter.patch(
 );
 
 userRouter.get("/", getMyInfoController);
+userRouter.get("/stats", getMyStatsController);
+userRouter.patch(
+  "/",
+  validateData(UserUpdateValidationSchema),
+  updateMyInfoController,
+);
 
 export default userRouter;

@@ -12,3 +12,9 @@ export interface IBlog {
   createdBy: ObjectId;
   updatedBy: ObjectId;
 }
+
+export interface IBlogBody {
+  title: string;
+  content: string;
+  category: string;
+}
