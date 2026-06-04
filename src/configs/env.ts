@@ -13,6 +13,9 @@ const MAIL_PORT = process.env.MAIL_PORT || 465;
 const NODE_ENV = process.env.NODE_ENV || "production";
 const JWT_EXPIRATION = process.env.JWT_EXPIRATION || "1h";
 const APP_URL = process.env.APP_URL || "http://localhost:3000";
+const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || "";
+const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY || "";
+const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET || "";
 
 export const AppConfigs = {
   PORT,
@@ -30,4 +33,7 @@ export const AppConfigs = {
   NODE_ENV,
   JWT_EXPIRATION,
   APP_URL,
+  CLOUDINARY_CLOUD_NAME,
+  CLOUDINARY_API_KEY,
+  CLOUDINARY_API_SECRET,
 };

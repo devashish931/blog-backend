@@ -7,6 +7,8 @@ import categoriesRouter from "@modules/category/category.routes";
 import userRouter from "@modules/user/user.routes";
 import cors from "cors";
 import { logger } from "@middleware/logger.middleware";
+import { verifyJWTToken } from "@middleware/auth.middleware";
+import uploadRouter from "@modules/upload/upload.routes";
 
 const app = express();
 
@@ -22,8 +24,9 @@ app.get("/", (_req, res) => {
 const API_PREFIX = "/api/v1";
 
 app.use(`${API_PREFIX}/auth`, authRouter);
+app.use(`${API_PREFIX}/upload`, verifyJWTToken, uploadRouter);
 app.use(`${API_PREFIX}/blogs`, blogsRouter);
-app.use(`${API_PREFIX}/me`, userRouter);
+app.use(`${API_PREFIX}/me`, verifyJWTToken, userRouter);
 app.use(`${API_PREFIX}/categories`, categoriesRouter);
 
 app.use(errorMiddleware);

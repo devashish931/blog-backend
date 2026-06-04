@@ -15,14 +15,20 @@ export const CategorySchema = new Schema<
     name: {
       type: String,
       required: true,
+      trim: true,
+      minLength: 3,
     },
     slug: {
       type: String,
       required: true,
       unique: true,
+      trim: true,
+      minLength: 3,
     },
     description: {
       type: String,
+      trim: true,
+      minLength: 20,
     },
     isActive: {
       type: Boolean,

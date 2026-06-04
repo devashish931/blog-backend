@@ -6,8 +6,24 @@ import { InternalServerError } from "@shared/error";
 
 export const UserSchema = new Schema<IUser, IUserModel, IUserMethods>(
   {
-    name: { type: String, required: true },
-    username: { type: String, required: true, unique: true },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minLength: 3,
+      maxLength: 50,
+    },
+    username: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      minLength: 3,
+      maxLength: 50,
+    },
+    avatar: {
+      type: { publicId: String, url: String, height: Number, width: Number },
+    },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
   },

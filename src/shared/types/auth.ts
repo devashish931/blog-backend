@@ -1,5 +1,6 @@
 import { OTP_PURPOSE } from "@shared/constants";
 import { Model } from "mongoose";
+import { TImage } from "./common";
 
 export type TLoginInput = {
   email: string;
@@ -10,6 +11,7 @@ export interface IUser {
   email: string;
   password: string;
   name: string;
+  avatar?: TImage;
   username: string;
   createdAt: Date;
 }

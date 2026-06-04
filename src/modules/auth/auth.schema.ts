@@ -13,7 +13,7 @@ export const LoginValidationSchema = z.object({
     .pipe(z.email({ error: UserValidationMessages.EMAIL_INVALID })),
   password: z
     .string()
-    .min(1, { error: UserValidationMessages.PASSWORD_REQUIRED }),
+    .nonempty({ error: UserValidationMessages.PASSWORD_REQUIRED }),
 });
 
 export const RegistrationValidationSchema = z
@@ -50,23 +50,23 @@ export const RegistrationValidationSchema = z
 export const OtpSendValidationSchema = z.object({
   email: z
     .email({ error: UserValidationMessages.EMAIL_INVALID })
-    .min(1, { error: UserValidationMessages.EMAIL_REQUIRED }),
+    .nonempty({ error: UserValidationMessages.EMAIL_REQUIRED }),
   purpose: z.enum(Object.values(OTP_PURPOSE)),
 });
 
 export const ForgotPasswordValidationSchema = z.object({
   email: z
     .email({ error: UserValidationMessages.EMAIL_INVALID })
-    .min(1, { error: UserValidationMessages.EMAIL_REQUIRED }),
+    .nonempty({ error: UserValidationMessages.EMAIL_REQUIRED }),
 });
 
 export const OtpVerifyValidationSchema = z.object({
   email: z
     .email({ error: UserValidationMessages.EMAIL_INVALID })
-    .min(1, { error: UserValidationMessages.EMAIL_REQUIRED }),
+    .nonempty({ error: UserValidationMessages.EMAIL_REQUIRED }),
   otp: z
     .string()
-    .min(1, { error: UserValidationMessages.OTP_REQUIRED })
+    .nonempty({ error: UserValidationMessages.OTP_REQUIRED })
     .length(4, { error: UserValidationMessages.OTP_INCORRECT_LENGTH }),
   purpose: z.enum(Object.values(OTP_PURPOSE)),
 });

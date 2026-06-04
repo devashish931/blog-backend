@@ -1,7 +1,6 @@
 import { ValidationError } from "@shared/error";
-import { ErrorTypes } from "../shared/enums";
 import { NextFunction, Request, Response } from "express";
-import { StatusCodes } from "http-status-codes";
+
 import z from "zod";
 
 const validateData = (schema: z.ZodObject<any>) => {

@@ -10,11 +10,8 @@ import {
   PasswordChangeValidationSchema,
   UserUpdateValidationSchema,
 } from "./user.schema";
-import { verifyJWTToken } from "@middleware/auth.middleware";
 
 const userRouter = Router();
-
-userRouter.use(verifyJWTToken);
 
 userRouter.patch(
   "/password",

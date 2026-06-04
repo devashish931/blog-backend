@@ -31,14 +31,30 @@ export const UserValidationMessages = {
   CONFIRM_NEW_PASSWORD_REQUIRED: "Confirm password is required",
   CONFIRM_NEW_PASSWORD_MISMATCH:
     "Confirm password doesn't match with New password",
+  AVATAR_PUBLIC_ID_REQUIRED: "Invalid avatar object: publicId is required",
+  AVATAR_URL_REQUIRED: "Invalid avatar object: url is required",
+  AVATAR_URL_INVALID: "Invalid avatar object: url is invalid",
+  AVATAR_HEIGHT_INVALID: "Invalid avatar object: height is invalid",
+  AVATAR_WIDTH_INVALID: "Invalid avatar object: width is invalid",
 } as const;
 
 export const BlogValidationMessages = {
   TITLE_REQUIRED: "Title is required",
   TITLE_TOO_SHORT: "Title must be at least 8 characters",
+  TITLE_TOO_LONG: "Title can be at most 160 characters",
   CONTENT_REQUIRED: "Content is required",
   CONTENT_TOO_SHORT: "Content must be at least 20 characters",
+  DESCRIPTION_REQUIRED: "Description is required",
+  DESCRIPTION_TOO_SHORT: "Description must be at least 20 characters",
+  DESCRIPTION_TOO_LONG: "Description can be at most 300 characters",
   CATEGORY_REQUIRED: "Category is required",
+  COVER_IMAGE_REQUIRED: "Cover image is required",
+  COVER_IMAGE_PUBLIC_ID_REQUIRED:
+    "Invalid cover image object: publicId is required",
+  COVER_IMAGE_URL_REQUIRED: "Invalid cover image object: url is required",
+  COVER_IMAGE_URL_INVALID: "Invalid cover image object: url is invalid",
+  COVER_IMAGE_HEIGHT_INVALID: "Invalid cover image object: height is invalid",
+  COVER_IMAGE_WIDTH_INVALID: "Invalid cover image object: width is invalid",
 } as const;
 
 export const CategoryValidationMessages = {

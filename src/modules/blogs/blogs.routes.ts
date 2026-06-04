@@ -28,15 +28,9 @@ blogsRouter.get("/:slug", getSingleBlogController);
 
 blogsRouter.use(verifyJWTToken);
 
-blogsRouter.post(
-  "/",
-
-  validateData(BlogValidationSchema),
-  createBlogController,
-);
+blogsRouter.post("/", validateData(BlogValidationSchema), createBlogController);
 blogsRouter.patch(
   "/:slug",
-
   validateData(BlogValidationSchema),
   updateBlogController,
 );

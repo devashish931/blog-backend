@@ -4,9 +4,25 @@ import mongoose, { Schema, Types } from "mongoose";
 
 export const BlogSchema = new Schema<IBlog>(
   {
-    title: { type: String, required: true },
-    content: { type: String, required: true },
-    slug: { type: String, required: true, unique: true },
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      minLength: 3,
+      maxLength: 160,
+    },
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+      minLength: 20,
+      maxLength: 300,
+    },
+    content: { type: String, required: true, trim: true, minLength: 20 },
+    coverImage: {
+      type: { publicId: String, url: String, height: Number, width: Number },
+    },
+    slug: { type: String, required: true, unique: true, trim: true },
     status: {
       type: String,
       enum: { values: Object.values(BLOG_STATUS) },
