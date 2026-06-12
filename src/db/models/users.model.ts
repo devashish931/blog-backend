@@ -1,8 +1,9 @@
 import { IUser, IUserMethods, IUserModel } from "@shared/types/auth";
-import { Collections } from "../../shared/enums";
+import { Collections, USER_ROLES } from "../../shared/enums";
 import bcrypt from "bcryptjs";
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, Types } from "mongoose";
 import { InternalServerError } from "@shared/error";
+import crypto from "crypto";
 
 export const UserSchema = new Schema<IUser, IUserModel, IUserMethods>(
   {
@@ -24,8 +25,16 @@ export const UserSchema = new Schema<IUser, IUserModel, IUserMethods>(
     avatar: {
       type: { publicId: String, url: String, height: Number, width: Number },
     },
+    role: {
+      type: String,
+      enum: { values: Object.values(USER_ROLES) },
+      required: true,
+      default: USER_ROLES.USER,
+    },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
+    bookmarks: [{ type: Types.ObjectId, ref: Collections.Blogs }],
+    refreshTokenHash: { type: String },
   },
   { timestamps: true },
 );
@@ -37,6 +46,12 @@ UserSchema.pre("save", async function () {
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(user.password, salt);
   }
+  if (user.refreshTokenHash && user.isModified("refreshTokenHash")) {
+    user.refreshTokenHash = crypto
+      .createHash("sha256")
+      .update(user.refreshTokenHash)
+      .digest("hex");
+  }
 });
 
 UserSchema.methods.isValidPassword = async function (
@@ -46,6 +61,18 @@ UserSchema.methods.isValidPassword = async function (
     return await bcrypt.compare(password, this.password);
   } catch (error) {
     throw new InternalServerError("Error validating password");
+  }
+};
+
+UserSchema.methods.isValidRefreshToken = async function (
+  refreshToken: string,
+): Promise<boolean> {
+  if (!this.refreshTokenHash) return false;
+  try {
+    const hash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+    return hash === this.refreshTokenHash;
+  } catch (error) {
+    throw new InternalServerError("Error validating refresh token");
   }
 };
 

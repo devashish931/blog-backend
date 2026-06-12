@@ -52,7 +52,11 @@ export const createCategoryService = async (category: ICategory) => {
   let isSlugUnique = false;
   let slug = category?.slug;
   if (!slug) {
-    slug = slugify(category.name, { lower: true });
+    slug = slugify(category.name, {
+      lower: true,
+      trim: true,
+      remove: /[*+~.()'"!:@]/g,
+    });
   }
 
   while (!isSlugUnique) {
@@ -60,7 +64,11 @@ export const createCategoryService = async (category: ICategory) => {
     if (!_category) {
       isSlugUnique = true;
     } else {
-      slug = slugify(`${category.name}-${nanoid(4)}`, { lower: true });
+      slug = slugify(`${category.name}-${nanoid(4)}`, {
+        lower: true,
+        trim: true,
+        remove: /[*+~.()'"!:@]/g,
+      });
     }
   }
   return await CategoryModel.create({

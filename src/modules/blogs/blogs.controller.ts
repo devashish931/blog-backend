@@ -5,6 +5,7 @@ import {
   createBlogService,
   updateBlogService,
   deleteBlogService,
+  bookmarkToggleService,
 } from "./blogs.services";
 import { StatusCodes } from "http-status-codes";
 import { transformBlogData, transformBlogsListData } from "@shared/transform";
@@ -298,6 +299,60 @@ export const unarchiveBlogController: RequestHandler = async (
       success: true,
       data: transformBlogData(blog),
       message: "Blog removed from archive successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const bookmarkBlogController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    await bookmarkToggleService(blogSlug, userId, true);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: null,
+      message: "Blog bookmarked successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const unBookmarkBlogController: RequestHandler = async (
+  req,
+  res,
+  next,
+) => {
+  try {
+    const userId = req.userId || "";
+    const blogSlug = req.params["slug"] as string;
+
+    if (!blogSlug) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json({ success: false, data: null, message: "Slug isn't provided" });
+    }
+
+    await bookmarkToggleService(blogSlug, userId, false);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: null,
+      message: "Blog un-bookmarked successfully",
     });
   } catch (error) {
     next(error);

@@ -1,6 +1,6 @@
 import { BLOG_STATUS } from "@shared/enums";
 import { Types } from "mongoose";
-import { TImage } from "./common";
+import { TAsset } from "./common";
 
 export interface IBlog {
   title: string;
@@ -8,7 +8,7 @@ export interface IBlog {
   content: string;
   slug: string;
   status: BLOG_STATUS;
-  coverImage: TImage;
+  coverImage: TAsset;
   category: Types.ObjectId;
   publishedAt: string | null;
   createdAt: string;

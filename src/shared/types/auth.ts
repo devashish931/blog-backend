@@ -1,6 +1,7 @@
 import { OTP_PURPOSE } from "@shared/constants";
-import { Model } from "mongoose";
-import { TImage } from "./common";
+import { Model, Types } from "mongoose";
+import { TAsset } from "./common";
+import { USER_ROLES } from "@shared/enums";
 
 export type TLoginInput = {
   email: string;
@@ -10,14 +11,25 @@ export type TLoginInput = {
 export interface IUser {
   email: string;
   password: string;
+  refreshTokenHash?: string;
   name: string;
-  avatar?: TImage;
+  avatar?: TAsset;
   username: string;
   createdAt: Date;
+  role: USER_ROLES;
+  bookmarks: Types.ObjectId[];
+}
+
+export interface IUserResponse extends Omit<
+  IUser,
+  "password" | "refreshTokenHash" | "bookmarks"
+> {
+  bookmarks: string[];
 }
 
 export interface IUserMethods {
   isValidPassword: (password: string) => Promise<boolean>;
+  isValidRefreshToken: (refreshToken: string) => Promise<boolean>;
 }
 
 export interface IUserModel extends Model<IUser, {}, IUserMethods> {
@@ -35,4 +47,7 @@ export type TResetPasswordInput = {
   newPassword: string;
   confirmNewPassword: string;
   token: string;
+};
+export type TAccessTokenRefreshInput = {
+  refreshToken: string;
 };

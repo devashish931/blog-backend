@@ -94,7 +94,7 @@ describe("POST /auth/login", () => {
         name: expect.any(String),
         email: expect.any(String),
         username: expect.any(String),
-        token: expect.any(String),
+        accessToken: expect.any(String),
       },
     });
     const forbidden = ["password", "hash", "__v", "_id"];

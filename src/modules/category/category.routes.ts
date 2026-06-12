@@ -5,17 +5,15 @@ import {
 } from "./category.controller";
 import validateData from "@middleware/validate.middleware";
 import { CategoryValidationSchema } from "./category.schema";
-import { verifyJWTToken } from "@middleware/auth.middleware";
 
-const categoriesRouter = Router();
+export const categoriesPublicRouter = Router();
 
-categoriesRouter.get("/", getCategoryListController);
+categoriesPublicRouter.get("/", getCategoryListController);
 
-categoriesRouter.use(verifyJWTToken);
-categoriesRouter.post(
+export const categoriesAdminRouter = Router();
+
+categoriesAdminRouter.post(
   "/",
   validateData(CategoryValidationSchema),
   createCategoryController,
 );
-
-export default categoriesRouter;

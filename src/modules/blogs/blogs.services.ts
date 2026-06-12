@@ -1,17 +1,14 @@
 import BlogsModel from "@db/models/blogs.model";
 import UsersModel from "@db/models/users.model";
-import { BLOG_STATUS, Collections } from "@shared/enums";
+import { BLOG_STATUS } from "@shared/enums";
 import { IBlog, IBlogBody } from "@shared/types/blog";
-import {
-  parseSortString,
-  resolveCategoryId,
-  sanitizeQuery,
-} from "@shared/utils";
+import { resolveCategoryId, sanitizeQuery } from "@shared/utils";
 import { AuthenticationError, ValidationError } from "@shared/error";
-import { PipelineStage, QueryFilter, Types } from "mongoose";
+import { QueryFilter, Types } from "mongoose";
 import { nanoid } from "nanoid";
 import slugify from "slugify";
 import CategoryModel from "@db/models/categories.model";
+import PendingUploadModel from "@db/models/uploads.model";
 
 const buildEmptyResult = (page: number, limit: number) => ({
   blogs: [],
@@ -126,26 +123,41 @@ export const getSingleBlogService = async (slug: string, userId?: string) => {
 
 export const createBlogService = async (blog: IBlogBody, userId: string) => {
   let isSlugUnique = false;
-  let slug = slugify(blog.title, { lower: true });
+  let slug = slugify(blog.title, {
+    lower: true,
+    trim: true,
+    remove: /[*+~.()'"!:@]/g,
+  });
 
   while (!isSlugUnique) {
     const _blog = await BlogsModel.findOne({ slug });
     if (!_blog) {
       isSlugUnique = true;
     } else {
-      slug = slugify(`${blog.title}-${nanoid(4)}`, { lower: true });
+      slug = slugify(`${blog.title}-${nanoid(4)}`, {
+        lower: true,
+        trim: true,
+        remove: /[*+~.()'"!:@]/g,
+      });
     }
   }
   const { category, ...restBlog } = blog;
   const categoryId = await resolveCategoryId(category);
 
-  return await BlogsModel.create({
+  const newBlog = await BlogsModel.create({
     ...restBlog,
     category: categoryId as any,
     slug,
     status: BLOG_STATUS.DRAFT,
     createdBy: userId as any,
   });
+
+  if (newBlog?.coverImage?.publicId) {
+    await PendingUploadModel.findOneAndDelete({
+      publicId: newBlog.coverImage.publicId,
+    });
+  }
+  return newBlog;
 };
 
 export const updateBlogService = async (
@@ -162,11 +174,47 @@ export const updateBlogService = async (
     );
   }
 
-  return await BlogsModel.findOneAndUpdate(
+  const updatedBlog = await BlogsModel.findOneAndUpdate(
     filters,
     { ..._updateData, updatedBy: userId as any },
     { new: true },
   );
+
+  if (_updateData?.coverImage?.publicId) {
+    await PendingUploadModel.findOneAndDelete({
+      publicId: _updateData.coverImage.publicId,
+    });
+  }
+
+  return updatedBlog;
+};
+
+export const bookmarkToggleService = async (
+  slug: string,
+  userId: string,
+  bookmark: boolean,
+) => {
+  const blog = await BlogsModel.findOne({ slug }, { _id: 1 });
+  if (!blog?._id) {
+    throw new ValidationError("Blog with the given slug doesn't exist", []);
+  }
+
+  const user = await UsersModel.findById(userId, {
+    bookmarks: 1,
+    _id: 0,
+  });
+  const isBookmarked = user?.bookmarks?.some((id: Types.ObjectId) =>
+    id.equals(blog._id),
+  );
+  if (bookmark === isBookmarked) {
+    throw new ValidationError(
+      `Blog is already ${bookmark ? "bookmarked" : "un-bookmarked"}`,
+      [],
+    );
+  }
+  return await UsersModel.findByIdAndUpdate(userId, {
+    [bookmark ? "$addToSet" : "$pull"]: { bookmarks: blog._id },
+  });
 };
 
 export const deleteBlogService = async (slug: string, userId: string) => {

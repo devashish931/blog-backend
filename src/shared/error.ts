@@ -21,8 +21,16 @@ export class ValidationError extends AppError {
 }
 
 export class AuthenticationError extends AppError {
-  constructor(message: string) {
+  public isTokenExpired: boolean;
+  constructor(message: string, isTokenExpired?: boolean) {
     super(StatusCodes.UNAUTHORIZED, ErrorTypes.AuthenticationError, message);
+    this.isTokenExpired = !!isTokenExpired;
+  }
+}
+
+export class AuthorizationError extends AppError {
+  constructor(message: string) {
+    super(StatusCodes.FORBIDDEN, ErrorTypes.AuthorizationError, message);
   }
 }
 

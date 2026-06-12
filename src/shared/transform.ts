@@ -1,6 +1,6 @@
-import { Document } from "mongoose";
+import { Document, HydratedDocument } from "mongoose";
 import { IBlog } from "./types/blog";
-import { IUser } from "./types/auth";
+import { IUser, IUserResponse } from "./types/auth";
 import { ICategory } from "./types/category";
 
 export const transformBlogData = (
@@ -38,11 +38,20 @@ export const transformCategoryListData = (
 };
 
 export const transformUserData = (
-  user: Document<IUser> | Record<string, any> | null,
-) => {
+  user: HydratedDocument<IUser> | null,
+): IUserResponse | null => {
   if (!user) return null;
   const userObj = user.toObject ? user.toObject() : user;
 
-  const { _id, __v, ...restBlog } = userObj;
-  return restBlog;
+  const { _id, __v, password, refreshTokenHash, bookmarks, ...restUser } =
+    userObj as Record<string, any>;
+
+  return {
+    ...restUser,
+    bookmarks: bookmarks
+      ? ((bookmarks as Array<Partial<IBlog>>)
+          .map((b) => b.slug)
+          .filter(Boolean) as string[])
+      : [],
+  } as IUserResponse;
 };

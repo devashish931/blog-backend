@@ -15,7 +15,7 @@ export const ensureTestUser = async () => {
 
 export const createAuthToken = async () => {
   await ensureTestUser();
-  return (await loginService(buildLoginUser({}))).token;
+  return (await loginService(buildLoginUser({}))).accessToken;
 };
 
 export const createAuthHeader = async () => {

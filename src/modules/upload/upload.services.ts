@@ -1,5 +1,7 @@
 import { AppConfigs } from "@configs/env";
+import PendingUploadModel from "@db/models/uploads.model";
 import { InternalServerError } from "@shared/error";
+import { TAsset } from "@shared/types/common";
 import { v2 as cloudinary } from "cloudinary";
 import streamifier from "streamifier";
 
@@ -13,7 +15,7 @@ export const uploadFileService = async (
   file: Express.Multer.File,
   type: "avatar" | "blogs",
 ) => {
-  return new Promise((resolve, reject) => {
+  const uploadPromise = new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       { folder: type === "avatar" ? "avatars" : "blogs" },
       (error, result) => {
@@ -33,10 +35,15 @@ export const uploadFileService = async (
     );
     streamifier.createReadStream(file.buffer).pipe(uploadStream);
   });
+
+  const result = await uploadPromise;
+  const { publicId } = result as TAsset;
+  await PendingUploadModel.create({ publicId });
+  return result;
 };
 
 export const deleteFileService = async (publicId: string) => {
-  return new Promise((resolve, reject) => {
+  const deletePromise = new Promise((resolve, reject) => {
     cloudinary.uploader.destroy(publicId, (error, result) => {
       if (error) {
         reject(
@@ -47,4 +54,8 @@ export const deleteFileService = async (publicId: string) => {
       resolve(result);
     });
   });
+
+  const result = await deletePromise;
+  await PendingUploadModel.findOneAndDelete({ publicId });
+  return result;
 };

@@ -1,3 +1,6 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 const PORT = process.env.PORT || 3000;
 const DB_CONNECTION_STRING = process.env.DB_CONNECTION_STRING || "";
 const DB_NAME = process.env.DB_NAME || "testBlogsDB";

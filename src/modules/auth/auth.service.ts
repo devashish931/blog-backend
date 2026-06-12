@@ -1,4 +1,5 @@
 import {
+  TAccessTokenRefreshInput,
   TForgotPasswordInput,
   TLoginInput,
   TOTPSendInput,
@@ -59,17 +60,32 @@ export const loginService = async (data: TLoginInput) => {
   }
 
   const { password, _id, ...safeUserData } = user.toObject();
-  let token;
 
-  token = jwt.sign(
-    { userId: _id, email: safeUserData.email, jti: crypto.randomUUID() },
+  const accessToken = jwt.sign(
+    {
+      userId: _id,
+      email: safeUserData.email,
+      role: safeUserData.role,
+      jti: crypto.randomUUID(),
+    },
     AppConfigs.JWT_SECRET,
     {
       expiresIn: "1h",
     },
   );
 
-  return { ...safeUserData, token };
+  const refreshToken = jwt.sign(
+    { userId: _id, jti: crypto.randomUUID() },
+    AppConfigs.JWT_SECRET,
+    {
+      expiresIn: "30D",
+    },
+  );
+
+  user.refreshTokenHash = refreshToken;
+  await user.save();
+
+  return { ...safeUserData, accessToken, refreshToken };
 };
 
 export const OTPSendService = async (data: TOTPSendInput) => {
@@ -118,7 +134,6 @@ export const forgotPasswordService = async (data: TForgotPasswordInput) => {
 
 export const resetPasswordService = async (data: TResetPasswordInput) => {
   const { newPassword, token } = data || {};
-  console.log("token", token);
 
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
   const userId = await redisClient.get(
@@ -139,12 +154,63 @@ export const resetPasswordService = async (data: TResetPasswordInput) => {
   return {};
 };
 
+export const accessTokenRefreshService = async (
+  data: TAccessTokenRefreshInput,
+) => {
+  const { refreshToken } = data || {};
+
+  let userId;
+
+  try {
+    const jwtData = jwt.verify(refreshToken, AppConfigs.JWT_SECRET) as {
+      userId: string;
+    };
+    userId = jwtData?.userId;
+  } catch (error) {
+    throw new AuthenticationError("UnAuthorized access");
+  }
+
+  const user = await UsersModel.findById(userId);
+  if (!user) throw new AuthenticationError("Associated user doesn't found");
+  const isValidToken = await user.isValidRefreshToken(refreshToken);
+
+  if (!isValidToken) throw new AuthenticationError("Refresh token is invalid");
+
+  const { _id, email, role } = user?.toObject();
+  const accessToken = jwt.sign(
+    { userId: _id, email, role, jti: crypto.randomUUID() },
+    AppConfigs.JWT_SECRET,
+    {
+      expiresIn: "1h",
+    },
+  );
+
+  const newRefreshToken = jwt.sign(
+    { userId: _id, jti: crypto.randomUUID() },
+    AppConfigs.JWT_SECRET,
+    {
+      expiresIn: "30D",
+    },
+  );
+
+  user.refreshTokenHash = newRefreshToken;
+  await user.save();
+
+  return {
+    accessToken,
+    refreshToken: newRefreshToken,
+  };
+};
+
 export const logoutService = async (
+  userId: string,
   jwtData: { jti: string; exp: number } | null,
 ) => {
-  if (!jwtData) {
-    throw new ValidationError("Logout failed: Invalid token", []);
+  if (!jwtData || !userId) {
+    throw new AuthenticationError("Logout failed: Invalid token");
   }
+
+  await UsersModel.findByIdAndUpdate(userId, { refreshTokenHash: null });
 
   const { jti, exp } = jwtData;
   await redisClient.set(`jwtBlacklist:${jti}`, "1", {

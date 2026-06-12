@@ -1,6 +1,3 @@
-import dotenv from "dotenv";
-dotenv.config();
-
 import { AppConfigs } from "@configs/env";
 import { connectToDB, connectToRedis } from "@db/connection";
 import app from "./app";

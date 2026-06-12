@@ -86,3 +86,7 @@ export const PasswordResetValidationSchema = z
       path: ["confirmNewPassword"],
     },
   );
+
+export const AccessTokenResetValidationSchema = z.object({
+  refreshToken: z.string().nonempty(),
+});

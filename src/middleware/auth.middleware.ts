@@ -1,9 +1,8 @@
 import { AppConfigs } from "@configs/env";
 import { redisClient } from "@db/connection";
-import { ErrorTypes } from "@shared/enums";
-import { AuthenticationError } from "@shared/error";
+import { USER_ROLES } from "@shared/enums";
+import { AuthenticationError, AuthorizationError } from "@shared/error";
 import { RequestHandler } from "express";
-import { StatusCodes } from "http-status-codes";
 import jwt from "jsonwebtoken";
 
 export const verifyJWTToken: RequestHandler = async (req, res, next) => {
@@ -17,6 +16,7 @@ export const verifyJWTToken: RequestHandler = async (req, res, next) => {
     if (schema === "Bearer") {
       const decoded = jwt.verify(_token, AppConfigs.JWT_SECRET) as {
         userId: string;
+        role: string;
         jti: string;
         exp: number;
       };
@@ -30,12 +30,23 @@ export const verifyJWTToken: RequestHandler = async (req, res, next) => {
       }
 
       req.userId = decoded.userId;
+      req.role = decoded.role;
       req.jwtData = { jti: decoded.jti, exp: decoded.exp };
       next();
     } else {
       return next(authError);
     }
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.message === "jwt expired") {
+      return next(new AuthenticationError("Unauthorized access", true));
+    }
     return next(authError);
   }
+};
+
+export const requireAdminRole: RequestHandler = async (req, res, next) => {
+  const authError = new AuthorizationError("Unauthorized access");
+  if (!req.role) return next(authError);
+  if (req.role !== USER_ROLES.ADMIN) return next(authError);
+  return next();
 };

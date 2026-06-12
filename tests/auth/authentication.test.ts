@@ -34,7 +34,7 @@ describe("Authentication", () => {
       expect(response.status).toBe(StatusCodes.OK);
 
       const decoded = jwt.verify(
-        response.body.data.token,
+        response.body.data.accessToken,
         AppConfigs.JWT_SECRET,
       ) as {
         userId: string;

@@ -3,7 +3,7 @@ import { ErrorTypes } from "../shared/enums";
 import { generateErrorFromMongoDBError } from "../shared/utils";
 import { ErrorRequestHandler } from "express";
 import { MongoError } from "mongodb";
-import { AppError, ValidationError } from "@shared/error";
+import { AppError, AuthenticationError, ValidationError } from "@shared/error";
 import { AppConfigs } from "@configs/env";
 
 export const errorMiddleware: ErrorRequestHandler = (error, req, res, next) => {
@@ -15,6 +15,7 @@ export const errorMiddleware: ErrorRequestHandler = (error, req, res, next) => {
     success: false,
     message: "Internal Server Error",
     data: {
+      isTokenExpired: false as boolean,
       code: ErrorTypes.InternalServerError,
       errors: [] as any[],
     },
@@ -30,6 +31,13 @@ export const errorMiddleware: ErrorRequestHandler = (error, req, res, next) => {
     if (error instanceof ValidationError) {
       responsePayload.data.errors = error.errors;
     }
+    if (error instanceof AuthenticationError) {
+      responsePayload.data.isTokenExpired = error?.isTokenExpired;
+    }
+  } else if (error?.code === "LIMIT_FILE_SIZE") {
+    statusCode = StatusCodes.BAD_REQUEST;
+    responsePayload.message = "File too large, max 5mb is allowed";
+    responsePayload.data.code = ErrorTypes.ValidationError;
   } else if (mongoDBError) {
     statusCode = mongoDBError.status;
     responsePayload.message = mongoDBError.message;
@@ -39,12 +47,12 @@ export const errorMiddleware: ErrorRequestHandler = (error, req, res, next) => {
   if (
     AppConfigs.NODE_ENV === "development" &&
     !mongoDBError &&
+    error?.code !== "LIMIT_FILE_SIZE" &&
     !(error instanceof AppError)
   ) {
     responsePayload.message = error.message;
     // @ts-ignore
     responsePayload.data.stack = error.stack;
   }
-
   res.status(statusCode).send(responsePayload);
 };
