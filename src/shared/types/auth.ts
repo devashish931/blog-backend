@@ -22,9 +22,10 @@ export interface IUser {
 
 export interface IUserResponse extends Omit<
   IUser,
-  "password" | "refreshTokenHash" | "bookmarks"
+  "password" | "refreshTokenHash" | "bookmarks" | "role"
 > {
   bookmarks: string[];
+  role?: USER_ROLES;
 }
 
 export interface IUserMethods {
@@ -34,6 +35,7 @@ export interface IUserMethods {
 
 export interface IUserModel extends Model<IUser, {}, IUserMethods> {
   isUserExists(email: string): Promise<boolean>;
+  isUserAdmin(userId: string): Promise<boolean>;
 }
 
 export type TRegisterInput = Partial<IUser> & { otp: string };

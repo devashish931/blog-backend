@@ -6,6 +6,10 @@ export const CategoryValidationSchema = z.object({
     .string()
     .nonempty({ error: CategoryValidationMessages.NAME_REQUIRED })
     .min(3, { error: CategoryValidationMessages.NAME_TOO_SHORT }),
+  color: z
+    .string()
+    .nonempty({ error: CategoryValidationMessages.COLOR_REQUIRED })
+    .min(3, { error: CategoryValidationMessages.COLOR_TOO_SHORT }),
   description: z
     .string()
     .nonempty({ error: CategoryValidationMessages.DESCRIPTION_REQUIRED })

@@ -22,3 +22,8 @@ export interface IBlogBody {
   description: string;
   category: string;
 }
+
+export type TBlogContext =
+  | { mode: "public" }
+  | { mode: "user"; userId: string }
+  | { mode: "admin" };

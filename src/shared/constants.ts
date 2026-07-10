@@ -60,6 +60,8 @@ export const BlogValidationMessages = {
 export const CategoryValidationMessages = {
   NAME_REQUIRED: "Title is required",
   NAME_TOO_SHORT: "Title must be at least 3 characters",
+  COLOR_REQUIRED: "Color is required",
+  COLOR_TOO_SHORT: "Color must be at least 3 characters",
   SLUG_TOO_SHORT: "Slug must be at least 3 characters",
   SLUG_INVALID: "slug is invalid",
   DESCRIPTION_REQUIRED: "Content is required",
@@ -101,3 +103,8 @@ export const Validations = {
     })
     .max(32, { error: UserValidationMessages.PASSWORD_TOO_LONG }),
 };
+
+export const ReportedValidationMessages = {
+  REASON_REQUIRED: "Reason is required",
+  REASON_TOO_SHORT: "Reason must be at least 3 characters",
+} as const;

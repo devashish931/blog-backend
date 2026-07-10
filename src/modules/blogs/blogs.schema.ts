@@ -1,4 +1,7 @@
-import { BlogValidationMessages } from "@shared/constants";
+import {
+  BlogValidationMessages,
+  ReportedValidationMessages,
+} from "@shared/constants";
 import z from "zod";
 
 export const BlogValidationSchema = z.object({
@@ -38,4 +41,11 @@ export const BlogValidationSchema = z.object({
       { error: BlogValidationMessages.COVER_IMAGE_REQUIRED },
     )
     .strict(),
+});
+
+export const ReportedValidationSchema = z.object({
+  reason: z
+    .string()
+    .nonempty({ error: ReportedValidationMessages.REASON_REQUIRED })
+    .min(3, { error: ReportedValidationMessages.REASON_TOO_SHORT }),
 });

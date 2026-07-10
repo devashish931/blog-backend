@@ -1,5 +1,6 @@
 import { AppConfigs } from "@configs/env";
 import { redisClient } from "@db/connection";
+import UsersModel from "@db/models/users.model";
 import { USER_ROLES } from "@shared/enums";
 import { AuthenticationError, AuthorizationError } from "@shared/error";
 import { RequestHandler } from "express";
@@ -46,7 +47,8 @@ export const verifyJWTToken: RequestHandler = async (req, res, next) => {
 
 export const requireAdminRole: RequestHandler = async (req, res, next) => {
   const authError = new AuthorizationError("Unauthorized access");
-  if (!req.role) return next(authError);
-  if (req.role !== USER_ROLES.ADMIN) return next(authError);
+  if (!req.role || req.role !== USER_ROLES.ADMIN) return next(authError);
+  const isAdmin = await UsersModel.isUserAdmin(req.userId!);
+  if (!isAdmin) return next(authError);
   return next();
 };

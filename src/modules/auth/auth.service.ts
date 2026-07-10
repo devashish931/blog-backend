@@ -49,7 +49,7 @@ export const registerService = async (data: TRegisterInput) => {
 export const loginService = async (data: TLoginInput) => {
   const user = await UsersModel.findOne(
     { email: data.email },
-    { _id: 1, email: 1, name: 1, username: 1, password: 1 },
+    { _bookmarks: 0, refreshTokenHash: 0, __v: 0 },
   );
   const isPasswordValid = user
     ? await user.isValidPassword(data.password)
@@ -174,7 +174,9 @@ export const accessTokenRefreshService = async (
   if (!user) throw new AuthenticationError("Associated user doesn't found");
   const isValidToken = await user.isValidRefreshToken(refreshToken);
 
-  if (!isValidToken) throw new AuthenticationError("Refresh token is invalid");
+  if (!isValidToken) {
+    throw new AuthenticationError(`Refresh token is invalid: ${refreshToken}`);
+  }
 
   const { _id, email, role } = user?.toObject();
   const accessToken = jwt.sign(

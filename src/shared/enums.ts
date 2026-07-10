@@ -3,6 +3,7 @@ export enum Collections {
   Blogs = "blogs",
   Categories = "categories",
   PendingUploads = "pending_uploads",
+  Reported = "reported",
 }
 
 export enum ErrorTypes {
@@ -18,6 +19,12 @@ export enum BLOG_STATUS {
   DRAFT = "DRAFT",
   PUBLISHED = "PUBLISHED",
   ARCHIVED = "ARCHIVED",
+}
+
+export enum REPORTED_STATUS {
+  PENDING = "pending",
+  REVIEWED = "reviewed",
+  REJECTED = "rejected",
 }
 
 export enum USER_ROLES {

@@ -4,20 +4,27 @@ import { sanitizeQuery } from "@shared/utils";
 import { nanoid } from "nanoid";
 import slugify from "slugify";
 import CategoryModel from "@db/models/categories.model";
+import UsersModel from "@db/models/users.model";
+import { AuthorizationError, NotFoundError } from "@shared/error";
+import { QueryFilter } from "mongoose";
 
-export const getCategoriesService = async (
-  options: Record<string, any>,
-  onlyActive: boolean = true,
-) => {
+export const getCategoriesService = async (options: Record<string, any>) => {
   const {
     page = 1,
     sort = { createdAt: -1 },
     limit = 50,
     search = "",
-  } = sanitizeQuery({ ...options }, {}, "name");
+    active = "1",
+  } = sanitizeQuery({ ...options }, { active: { type: "string" } }, "name");
 
-  const filters: Record<string, any> = {};
-  if (onlyActive) filters.isActive = true;
+  const filters: QueryFilter<ICategory> = {};
+  if (active) {
+    if (active === "1") {
+      filters.isActive = true;
+    } else if (active === "0") {
+      filters.isActive = false;
+    }
+  }
   if (search) {
     const pattern = new RegExp(search, "i");
     filters.$or = [
@@ -48,6 +55,27 @@ export const getCategoriesService = async (
   };
 };
 
+export const getSingleCategoryService = async (
+  slug: string,
+  options: Record<string, any>,
+) => {
+  const { active = "1" } = sanitizeQuery(
+    { ...options },
+    { active: { type: "string" } },
+  );
+  const filters: QueryFilter<ICategory> = { slug };
+
+  if (active) {
+    if (active === "1") {
+      filters.isActive = true;
+    } else if (active === "0") {
+      filters.isActive = false;
+    }
+  }
+
+  return await CategoryModel.findOne(filters, {}, {});
+};
+
 export const createCategoryService = async (category: ICategory) => {
   let isSlugUnique = false;
   let slug = category?.slug;
@@ -76,4 +104,25 @@ export const createCategoryService = async (category: ICategory) => {
     isActive: false,
     slug,
   });
+};
+
+export const updateCategoryService = async (
+  categorySlug: string,
+  category: Partial<ICategory>,
+) => {
+  const updated = await CategoryModel.findOneAndUpdate(
+    { slug: categorySlug },
+    category,
+    { after: true },
+  );
+  if (!updated) throw new NotFoundError("Category not found");
+  console.log("updated category", updated, category);
+
+  return updated;
+};
+
+export const deleteCategoryService = async (categorySlug: string) => {
+  const deleted = await CategoryModel.findOneAndDelete({ slug: categorySlug });
+  if (!deleted) throw new NotFoundError("Category not found");
+  return deleted;
 };

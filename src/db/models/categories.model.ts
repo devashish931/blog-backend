@@ -25,6 +25,11 @@ export const CategorySchema = new Schema<
       trim: true,
       minLength: 3,
     },
+    color: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     description: {
       type: String,
       trim: true,
@@ -33,6 +38,7 @@ export const CategorySchema = new Schema<
     isActive: {
       type: Boolean,
       required: true,
+      default: false,
     },
   },
   { timestamps: true },

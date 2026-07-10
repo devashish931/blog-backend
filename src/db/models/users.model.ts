@@ -80,11 +80,25 @@ UserSchema.statics.isUserExists = async function (
   email: string,
 ): Promise<boolean> {
   try {
+    if (!email) return false;
     const user = await this.findOne({ email });
 
     return !!user;
   } catch (error) {
     throw new InternalServerError("Error in checking user uniqueness");
+  }
+};
+
+UserSchema.statics.isUserAdmin = async function (
+  userId: string,
+): Promise<boolean> {
+  try {
+    if (!userId) return false;
+    const user = await this.findOne({ _id: userId, role: USER_ROLES.ADMIN });
+
+    return !!user;
+  } catch (error) {
+    throw new InternalServerError("Error in checking if user is admin");
   }
 };
 

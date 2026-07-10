@@ -13,9 +13,13 @@ import {
   unarchiveBlogController,
   bookmarkBlogController,
   unBookmarkBlogController,
+  getAdminBlogsController,
+  getAdminBlogController,
+  reportBlogController,
+  getReportedBlogListController,
 } from "./blogs.controller";
 import validateData from "@middleware/validate.middleware";
-import { BlogValidationSchema } from "./blogs.schema";
+import { BlogValidationSchema, ReportedValidationSchema } from "./blogs.schema";
 import { verifyJWTToken } from "@middleware/auth.middleware";
 
 const blogsRouter = Router();
@@ -43,5 +47,16 @@ blogsRouter.patch("/:slug/archive", archiveBlogController);
 blogsRouter.patch("/:slug/un-archive", unarchiveBlogController);
 blogsRouter.patch("/:slug/bookmark", bookmarkBlogController);
 blogsRouter.patch("/:slug/un-bookmark", unBookmarkBlogController);
+blogsRouter.patch(
+  "/:slug/report",
+  validateData(ReportedValidationSchema),
+  reportBlogController,
+);
 
 export default blogsRouter;
+
+export const adminBlogsRouter = Router();
+
+adminBlogsRouter.get("/", getAdminBlogsController);
+adminBlogsRouter.get("/reported", getReportedBlogListController);
+adminBlogsRouter.get("/:slug", getAdminBlogController);
