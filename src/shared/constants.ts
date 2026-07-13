@@ -55,6 +55,7 @@ export const BlogValidationMessages = {
   COVER_IMAGE_URL_INVALID: "Invalid cover image object: url is invalid",
   COVER_IMAGE_HEIGHT_INVALID: "Invalid cover image object: height is invalid",
   COVER_IMAGE_WIDTH_INVALID: "Invalid cover image object: width is invalid",
+  TAGS_REQUIRED: "At least one tag is required",
 } as const;
 
 export const CategoryValidationMessages = {

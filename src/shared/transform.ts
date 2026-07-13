@@ -10,9 +10,19 @@ export const transformBlogData = (
   if (!blog) return null;
   const blogObj = blog.toObject ? blog.toObject() : blog;
 
-  const { _id, __v, category, createdBy, updatedBy, ...restBlog } = blogObj;
+  const {
+    _id,
+    __v,
+    category,
+    createdBy,
+    updatedBy,
+    tags = [],
+    ...restBlog
+  } = blogObj;
+
   return {
     ...restBlog,
+    tags,
     category: transformCategoryData(category),
     author: transformUserData(createdBy),
   };

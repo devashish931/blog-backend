@@ -128,7 +128,6 @@ export const getSingleBlogService = async (
   } else if (context.mode === "public") {
     filters.status = BLOG_STATUS.PUBLISHED;
   }
-  // admin: no extra filters — any blog, any status, any owner
 
   return await BlogsModel.findOne(
     filters,

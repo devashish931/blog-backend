@@ -10,6 +10,7 @@ export interface IBlog {
   status: BLOG_STATUS;
   coverImage: TAsset;
   category: Types.ObjectId;
+  tags: string[];
   publishedAt: string | null;
   createdAt: string;
   createdBy: Types.ObjectId;
@@ -21,6 +22,7 @@ export interface IBlogBody {
   content: string;
   description: string;
   category: string;
+  tags: string[];
 }
 
 export type TBlogContext =

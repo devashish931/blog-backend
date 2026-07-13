@@ -22,6 +22,9 @@ export const BlogValidationSchema = z.object({
   category: z
     .string()
     .nonempty({ error: BlogValidationMessages.CATEGORY_REQUIRED }),
+  tags: z
+    .array(z.string())
+    .nonempty({ error: BlogValidationMessages.TAGS_REQUIRED }),
   coverImage: z
     .object(
       {

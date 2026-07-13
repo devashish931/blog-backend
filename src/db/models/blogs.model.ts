@@ -45,6 +45,10 @@ export const BlogSchema = new Schema<IBlog>(
       ref: Collections.Categories,
       required: true,
     },
+    tags: {
+      type: [String],
+      default: [],
+    },
   },
   { timestamps: true },
 );
