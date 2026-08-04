@@ -1,20 +1,22 @@
 import { StatusCodes } from "http-status-codes";
 import { ErrorTypes } from "./enums";
+import crypto from "crypto";
+import { ConflictError, ValidationError } from "./error";
+import { TDateRangeOption, TQueryOption, TSortOption } from "./types/common";
+import CategoryModel from "@db/models/categories.model";
 
 export const generateErrorFromMongoDBError = (
   error: any,
 ): { status: number; code: ErrorTypes; message: string } | null => {
-  const errorCode = error?.description?.code || null;
+  const errorCode = error?.description?.code || error?.code || null;
 
   if (errorCode && errorCode === 11000) {
-    const errorKeyValue = error?.description?.keyValue || null;
+    const errorKeyValue =
+      error?.description?.keyValue || error?.keyPattern || null;
 
     const fields = Object.keys(errorKeyValue || {});
-    return {
-      status: StatusCodes.CONFLICT,
-      code: ErrorTypes.ConflictError,
-      message: `The ${fields[0]} is already in use.`,
-    };
+
+    throw new ConflictError(`The ${fields[0]} is already in use`);
   }
   return null;
 };
@@ -45,30 +47,137 @@ const getParsedValidValue = (
   }
 };
 
-export const sanitizeQuery = (query: Record<string, any>) => {
-  const sanitizedQueries: Record<string, any> = {};
+const parseSortValue = (option: TSortOption, textField: string) => {
+  switch (option) {
+    case "newest":
+      return { createdAt: -1 };
+    case "oldest":
+      return { createdAt: 1 };
+    case "a-z":
+      return { [textField]: 1 };
+    case "z-a":
+      return { [textField]: -1 };
+    default:
+      return { createdAt: -1 };
+  }
+};
 
-  const allowedOptions: Record<
-    string,
-    { type: "string" | "number" | "boolean" }
-  > = {
-    status: { type: "string" },
+const parseDateRangeValue = (option: TDateRangeOption) => {
+  const now = new Date();
+  const startDate = new Date();
+
+  switch (option) {
+    case "week": {
+      const dayOfWeek = now.getDay();
+      startDate.setDate(now.getDate() - dayOfWeek);
+      startDate.setHours(0, 0, 0, 0); // Reset to midnight
+
+      return { $lte: now, $gte: startDate };
+    }
+    case "month":
+      startDate.setDate(1);
+      startDate.setHours(0, 0, 0, 0);
+      console.log("start date", startDate.toDateString());
+
+      return { $lte: now, $gte: startDate };
+    case "year":
+      startDate.setMonth(0, 1);
+      startDate.setHours(0, 0, 0, 0);
+      return { $lte: now, $gte: startDate };
+    case "older":
+      startDate.setFullYear(now.getFullYear() - 1);
+      return { $lt: startDate };
+    default:
+      return { $lte: now };
+  }
+};
+
+export const sanitizeQuery = (
+  query: Record<string, any>,
+  allowedOptions: Record<string, TQueryOption> = {},
+  sortTextField: string = "createdAt",
+) => {
+  const commonOptions = {
     page: { type: "number" },
+    search: { type: "string" },
     sort: { type: "string" },
     limit: { type: "number" },
-    createdBy: { type: "string" },
+  } as const;
+  const sanitizedQueries: Record<string, any> = {};
+
+  const allAllowedOptions: Record<string, TQueryOption> = {
+    ...commonOptions,
+    ...(allowedOptions ?? {}),
   };
 
   Object.entries(query).forEach(([key, value]) => {
-    const optionData = allowedOptions[key];
+    const optionData = allAllowedOptions[key];
     if (!optionData || value == null) return;
 
+    // Express can parse a query param as an array if sent like ?sort[]=title
+    const resolvedValue = Array.isArray(value) ? value[0] : value;
+
     const { isValid, value: _value } = getParsedValidValue(
-      value,
+      resolvedValue,
       optionData.type,
     );
-    if (isValid) sanitizedQueries[key] = _value;
+    if (isValid) {
+      if (key === "sort") {
+        sanitizedQueries[key] = parseSortValue(_value, sortTextField);
+      }
+      if (key === "dateRange") {
+        sanitizedQueries[key] = parseDateRangeValue(_value);
+      } else {
+        sanitizedQueries[key] = _value;
+      }
+    }
   });
 
   return sanitizedQueries;
+};
+
+export const generateNumericOTP = (length: number = 4): string => {
+  if (length < 1) throw new Error("Length must be at least 1");
+
+  const min = Math.pow(10, length - 1);
+  const max = Math.pow(10, length) - 1;
+
+  const otp = crypto.randomInt(min, max + 1);
+
+  return otp.toString();
+};
+
+export const checkIfEnvVarsDefined = (envs: Record<string, any>) => {
+  let areAllDefined: boolean = true;
+  const undefinedVariables: string[] = [];
+  Object.entries(envs).forEach(([key, value]) => {
+    if (value === "" || value === undefined) {
+      areAllDefined = false;
+      undefinedVariables.push(key);
+    }
+  });
+  return {
+    areAllDefined,
+    undefinedVariables,
+  };
+};
+
+export const getRemainingTimeInSeconds = (futureTimestamp: number): number => {
+  const currentTime = Math.floor(Date.now() / 1000);
+  return Math.max(futureTimestamp - currentTime, 1);
+};
+
+export const parseSortString = (sort: string): Record<string, 1 | -1> => {
+  const desc = sort.startsWith("-");
+  const field = sort.replace(/^-/, "").trim();
+  if (!field) return { createdAt: -1 };
+  return { [field]: desc ? -1 : 1 };
+};
+
+export const resolveCategoryId = async (category: string) => {
+  if (!category) throw new ValidationError("Category is required", []);
+  const categoryDoc = await CategoryModel.findOne({ slug: category });
+  if (!categoryDoc)
+    throw new ValidationError("Selected category is invalid", []);
+  return categoryDoc?._id;
 };

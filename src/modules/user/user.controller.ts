@@ -1,150 +1,158 @@
 import { RequestHandler } from "express";
 import { StatusCodes } from "http-status-codes";
 import {
-  createUserBlogService,
-  getUserBlogsService,
-  getUserSingleBlogService,
-  updateUserBlogService,
+  changePasswordService,
+  getMyInfoService,
+  getMyStatsService,
+  getReportedUserListService,
+  getUserInfoService,
+  reportUserService,
+  updateMyInfoService,
+  userListService,
 } from "./user.services";
-import { BLOG_STATUS } from "@shared/enums";
+import { transformUserListData } from "@shared/transform";
 
-export const getUserBlogListController: RequestHandler = async (
+export const changePasswordController: RequestHandler = async (
   req,
   res,
   next,
 ) => {
   try {
     const userId = req.userId || "";
-    const options = req.query || {};
+    const jwtData = req.jwtData || null;
 
-    const { blogs, pagination } = await getUserBlogsService(userId, options);
+    const data = await changePasswordService(req.body, userId, jwtData);
 
     res.status(StatusCodes.OK).json({
       success: true,
-      data: {
-        blogs,
-        pagination,
-      },
-      message: null,
+      data,
+      message: "Password changed successfully",
     });
   } catch (error) {
     next(error);
   }
 };
 
-export const getUserSingleBlogController: RequestHandler = async (
+export const userListController: RequestHandler = async (req, res, next) => {
+  try {
+    const data = await userListService(req.query);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "Users fetched successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyInfoController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+    const stats = req?.params?.stats === "1";
+
+    const data = await getMyInfoService(userId);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "User Info fetched successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getUserInfoController: RequestHandler = async (req, res, next) => {
+  try {
+    const username = req.params["username"] as string;
+
+    const data = await getUserInfoService(username);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "User Info fetched successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyStatsController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+
+    const data = await getMyStatsService(userId);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "User stats fetched successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateMyInfoController: RequestHandler = async (
   req,
   res,
   next,
 ) => {
   try {
     const userId = req.userId || "";
-    const blogSlug = req.params["slug"] as string;
+    const updateData = req.body || {};
 
-    if (!blogSlug) {
+    const data = await updateMyInfoService(userId, updateData);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data,
+      message: "User Info updated successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const reportUserController: RequestHandler = async (req, res, next) => {
+  try {
+    const userId = req.userId || "";
+    const targetUsername = req.params["username"] as string;
+    const reason = req.body.reason || "";
+
+    if (!targetUsername) {
       return res
         .status(StatusCodes.BAD_REQUEST)
         .json({ success: false, data: null, message: "Slug isn't provided" });
     }
 
-    const blog = await getUserSingleBlogService(blogSlug, userId);
+    await reportUserService(targetUsername, reason, userId);
 
     res.status(StatusCodes.OK).json({
       success: true,
-      data: blog,
-      message: null,
+      data: null,
+      message: "User reported successfully",
     });
   } catch (error) {
     next(error);
   }
 };
 
-export const createUserBlogController: RequestHandler = async (
+export const getReportedUserListController: RequestHandler = async (
   req,
   res,
   next,
 ) => {
   try {
-    const userId = req.userId || "";
-    const blog = await createUserBlogService(req.body, userId);
-    const { title, content, status, slug } = blog;
-    res.status(StatusCodes.OK).json({
-      success: true,
-      data: { title, content, status, slug },
-      message: "Blog created successfully",
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+    const { users, pagination } = await getReportedUserListService(req.query);
 
-export const publishUserBlogController: RequestHandler = async (
-  req,
-  res,
-  next,
-) => {
-  try {
-    const userId = req.userId || "";
-    const blogSlug = req.params["slug"] as string;
-
-    if (!blogSlug) {
-      return res
-        .status(StatusCodes.BAD_REQUEST)
-        .json({ success: false, data: null, message: "Slug isn't provided" });
-    }
-
-    const blog = await updateUserBlogService(blogSlug, userId, {
-      status: BLOG_STATUS.PUBLISHED,
-    });
-
-    if (!blog) {
-      return res
-        .status(StatusCodes.NOT_FOUND)
-        .json({ success: false, data: null, message: "Blog publish failed" });
-    }
-
-    const { title, content, status, slug } = blog?.toObject() || {};
-    res.status(StatusCodes.OK).json({
-      success: true,
-      data: { title, content, status, slug },
-      message: "Blog published successfully",
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const unPublishUserBlogController: RequestHandler = async (
-  req,
-  res,
-  next,
-) => {
-  try {
-    const userId = req.userId || "";
-    const blogSlug = req.params["slug"] as string;
-
-    if (!blogSlug) {
-      return res
-        .status(StatusCodes.BAD_REQUEST)
-        .json({ success: false, data: null, message: "Slug isn't provided" });
-    }
-
-    const blog = await updateUserBlogService(blogSlug, userId, {
-      status: BLOG_STATUS.ARCHIVED,
-    });
-
-    if (!blog) {
-      return res
-        .status(StatusCodes.NOT_FOUND)
-        .json({ success: false, data: null, message: "Blog unpublish failed" });
-    }
-
-    const { title, content, status, slug } = blog?.toObject() || {};
-    res.status(StatusCodes.OK).json({
-      success: true,
-      data: { title, content, status, slug },
-      message: "Blog unpublished successfully",
-    });
+    const transformedUsers = transformUserListData(users);
+    return res
+      .status(StatusCodes.OK)
+      .json({ success: true, data: { users: transformedUsers, pagination } });
   } catch (error) {
     next(error);
   }

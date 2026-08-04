@@ -1,24 +1,51 @@
 import { Router } from "express";
 import {
-  createUserBlogController,
-  getUserBlogListController,
-  getUserSingleBlogController,
-  publishUserBlogController,
-  unPublishUserBlogController,
+  changePasswordController,
+  getMyInfoController,
+  getMyStatsController,
+  getReportedUserListController,
+  getUserInfoController,
+  reportUserController,
+  updateMyInfoController,
+  userListController,
 } from "./user.controller";
 import validateData from "@middleware/validate.middleware";
-import { BlogValidationSchema } from "./user.schema";
+import {
+  PasswordChangeValidationSchema,
+  UserUpdateValidationSchema,
+} from "./user.schema";
+import { ReportedValidationSchema } from "@modules/blogs/blogs.schema";
+import { verifyJWTToken } from "@middleware/auth.middleware";
 
 const userRouter = Router();
 
-userRouter.post(
-  "/blog",
-  validateData(BlogValidationSchema),
-  createUserBlogController,
+userRouter.patch(
+  "/password",
+  validateData(PasswordChangeValidationSchema),
+  changePasswordController,
 );
-userRouter.get("/blogs", getUserBlogListController);
-userRouter.get("/blog/:slug", getUserSingleBlogController);
-userRouter.patch("/blog/:slug/publish/", publishUserBlogController);
-userRouter.patch("/blog/:slug/unpublish/", unPublishUserBlogController);
+
+userRouter.get("/", getMyInfoController);
+userRouter.get("/stats", getMyStatsController);
+userRouter.patch(
+  "/",
+  validateData(UserUpdateValidationSchema),
+  updateMyInfoController,
+);
+
+export const adminUserRouter = Router();
+
+adminUserRouter.get("/", userListController);
+adminUserRouter.get("/reported", getReportedUserListController);
+
+export const userPublicRouter = Router();
+
+userPublicRouter.get("/:username", getUserInfoController);
+userPublicRouter.patch(
+  "/:username/report",
+  verifyJWTToken,
+  validateData(ReportedValidationSchema),
+  reportUserController,
+);
 
 export default userRouter;

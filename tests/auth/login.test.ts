@@ -7,7 +7,7 @@ import { TestCase } from "@tests/types";
 import request from "supertest";
 import app from "../../src/app";
 import { ErrorTypes } from "@shared/enums";
-import UsersModel from "@db/models/auth.model";
+import UsersModel from "@db/models/users.model";
 import { StatusCodes } from "http-status-codes";
 
 describe("POST /auth/login", () => {
@@ -94,7 +94,7 @@ describe("POST /auth/login", () => {
         name: expect.any(String),
         email: expect.any(String),
         username: expect.any(String),
-        token: expect.any(String),
+        accessToken: expect.any(String),
       },
     });
     const forbidden = ["password", "hash", "__v", "_id"];
