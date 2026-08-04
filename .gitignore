@@ -1,6 +1,7 @@
 dist/
 
 .env
+.DS_Store
 
 .pnp.*
 .yarn/unplugged
