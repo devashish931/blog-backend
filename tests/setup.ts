@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { connectToDB } from "@db/connection";
+import { connectToDB } from "../src/db/connection";
 
 let mongoServer: MongoMemoryServer;
 
