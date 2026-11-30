@@ -138,7 +138,7 @@ export const getSingleBlogService = async (
 
 export const createBlogService = async (blog: IBlogBody, userId: string) => {
   let isSlugUnique = false;
-  let slug = slugify(blog.title, {
+  let slug = slugify(blog.title.replace(/\//g, " "), {
     lower: true,
     trim: true,
     remove: /[*+~.()'"!:@]/g,
@@ -149,7 +149,7 @@ export const createBlogService = async (blog: IBlogBody, userId: string) => {
     if (!_blog) {
       isSlugUnique = true;
     } else {
-      slug = slugify(`${blog.title}-${nanoid(4)}`, {
+      slug = slugify(`${blog.title.replace(/\//g, " ")}-${nanoid(4)}`, {
         lower: true,
         trim: true,
         remove: /[*+~.()'"!:@]/g,
