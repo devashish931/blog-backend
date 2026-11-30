@@ -1282,6 +1282,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/semver@npm:^7.8.0":
+  version: 7.8.0
+  resolution: "@types/semver@npm:7.8.0"
+  checksum: 10c0/46a1f38e36013448b279798e8b134e7e8de3b3630b1f40683903b9d57d36dd1d70838515570ed9a149fa09e9c381b9e39319b58d7b9f3b929b42ae2becff7aa3
+  languageName: node
+  linkType: hard
+
 "@types/send@npm:*":
   version: 1.2.1
   resolution: "@types/send@npm:1.2.1"
@@ -5289,6 +5296,7 @@ __metadata:
     "@types/node": "npm:^25.9.3"
     "@types/nodemailer": "npm:^8.0.0"
     "@types/redis": "npm:^4.0.11"
+    "@types/semver": "npm:^7.8.0"
     "@types/streamifier": "npm:^0"
     "@types/supertest": "npm:^7"
     bcryptjs: "npm:^3.0.3"
