@@ -80,7 +80,7 @@ export const createCategoryService = async (category: ICategory) => {
   let isSlugUnique = false;
   let slug = category?.slug;
   if (!slug) {
-    slug = slugify(category.name, {
+    slug = slugify(category.name.replace(/\//g, " "), {
       lower: true,
       trim: true,
       remove: /[*+~.()'"!:@]/g,
@@ -92,7 +92,7 @@ export const createCategoryService = async (category: ICategory) => {
     if (!_category) {
       isSlugUnique = true;
     } else {
-      slug = slugify(`${category.name}-${nanoid(4)}`, {
+      slug = slugify(`${category.name.replace(/\//g, " ")}-${nanoid(4)}`, {
         lower: true,
         trim: true,
         remove: /[*+~.()'"!:@]/g,
