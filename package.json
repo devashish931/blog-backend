@@ -4,7 +4,7 @@
   "main": "index.ts",
   "scripts": {
     "test": "cross-env NODE_ENV=test jest --testTimeout=5000 --detectOpenHandles",
-    "build": "tsc && tsc-alias",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node dist/server.js",
     "dev": "nodemon --exec \"ts-node --files -r tsconfig-paths/register\" src/server.ts",
     "gen-jwt-secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",

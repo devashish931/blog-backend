@@ -11,10 +11,18 @@ import uploadRouter from "@modules/upload/upload.routes";
 import cookieParser from "cookie-parser";
 import { categoriesPublicRouter } from "@modules/category/category.routes";
 import adminRouter from "@modules/admin/admin.routes";
+import { AppConfigs } from "@configs/env";
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: AppConfigs.ALLOWED_ORIGINS,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
 app.use(cookieParser());
 app.use(express.json());

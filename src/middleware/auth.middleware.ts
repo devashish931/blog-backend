@@ -1,46 +1,47 @@
 import { AppConfigs } from "@configs/env";
 import { redisClient } from "@db/connection";
 import UsersModel from "@db/models/users.model";
-import { USER_ROLES } from "@shared/enums";
+import { COOKIE_KEYS, USER_ROLES } from "@shared/enums";
 import { AuthenticationError, AuthorizationError } from "@shared/error";
 import { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 
 export const verifyJWTToken: RequestHandler = async (req, res, next) => {
-  const token = req.headers["authorization"];
-  const authError = new AuthenticationError("Unauthorized access");
+  const token = req.cookies?.[COOKIE_KEYS.ACCESS_TOKEN];
+
+  const authError = new AuthenticationError("Unauthorized access", true);
+
   if (!token) {
     return next(authError);
   }
+
   try {
-    const [schema, _token] = token.split(" ");
-    if (schema === "Bearer") {
-      const decoded = jwt.verify(_token, AppConfigs.JWT_SECRET) as {
-        userId: string;
-        role: string;
-        jti: string;
-        exp: number;
-      };
+    const decoded = jwt.verify(token, AppConfigs.JWT_SECRET) as {
+      userId: string;
+      role: string;
+      jti: string;
+      exp: number;
+    };
 
-      const isBlacklisted = await redisClient.get(
-        `jwtBlacklist:${decoded.jti}`,
-      );
+    const isBlacklisted = await redisClient.get(`jwtBlacklist:${decoded.jti}`);
 
-      if (isBlacklisted === "1") {
-        return next(authError);
-      }
-
-      req.userId = decoded.userId;
-      req.role = decoded.role;
-      req.jwtData = { jti: decoded.jti, exp: decoded.exp };
-      next();
-    } else {
+    if (isBlacklisted === "1") {
       return next(authError);
     }
-  } catch (error: any) {
-    if (error?.message === "jwt expired") {
+
+    req.userId = decoded.userId;
+    req.role = decoded.role;
+    req.jwtData = {
+      jti: decoded.jti,
+      exp: decoded.exp,
+    };
+
+    return next();
+  } catch (error) {
+    if (error instanceof jwt.TokenExpiredError) {
       return next(new AuthenticationError("Unauthorized access", true));
     }
+
     return next(authError);
   }
 };

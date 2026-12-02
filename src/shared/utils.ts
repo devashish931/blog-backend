@@ -1,9 +1,10 @@
-import { StatusCodes } from "http-status-codes";
-import { ErrorTypes } from "./enums";
+import { COOKIE_KEYS, ErrorTypes } from "./enums";
 import crypto from "crypto";
 import { ConflictError, ValidationError } from "./error";
 import { TDateRangeOption, TQueryOption, TSortOption } from "./types/common";
 import CategoryModel from "@db/models/categories.model";
+import { AppConfigs } from "@configs/env";
+import { Response } from "express";
 
 export const generateErrorFromMongoDBError = (
   error: any,
@@ -180,4 +181,27 @@ export const resolveCategoryId = async (category: string) => {
   if (!categoryDoc)
     throw new ValidationError("Selected category is invalid", []);
   return categoryDoc?._id;
+};
+
+export const setAuthTokens = (
+  res: Response,
+  { accessToken, refreshToken }: { accessToken: string; refreshToken: string },
+): void => {
+  const isProduction = AppConfigs.NODE_ENV === "production";
+
+  res.cookie(COOKIE_KEYS.ACCESS_TOKEN, accessToken, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 7 * 60 * 1000,
+  });
+
+  res.cookie(COOKIE_KEYS.REFRESH_TOKEN, refreshToken, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
 };

@@ -31,3 +31,8 @@ export enum USER_ROLES {
   USER = "user",
   ADMIN = "admin",
 }
+
+export enum COOKIE_KEYS {
+  ACCESS_TOKEN = "ACCESS_TOKEN",
+  REFRESH_TOKEN = "REFRESH_TOKEN",
+}

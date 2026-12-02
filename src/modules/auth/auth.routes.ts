@@ -1,7 +1,6 @@
 import express from "express";
 import validateData from "@middleware/validate.middleware";
 import {
-  AccessTokenResetValidationSchema,
   ForgotPasswordValidationSchema,
   LoginValidationSchema,
   OtpSendValidationSchema,
@@ -45,11 +44,7 @@ authRouter.post(
   resetPasswordController,
 );
 
-authRouter.post(
-  "/refresh-token",
-  validateData(AccessTokenResetValidationSchema),
-  accessTokenRefreshController,
-);
+authRouter.post("/refresh-token", accessTokenRefreshController);
 
 authRouter.post("/logout", verifyJWTToken, logoutController);
 
