@@ -37,9 +37,9 @@ export const sendMail = async (
 
 export const sendEmailVerificationOTP = async (
   targetMail: string,
-  otp: string,
+  { code }: { code: string },
 ) => {
-  return sendMail(targetMail, "VERIFY", { otp });
+  return sendMail(targetMail, "VERIFY", { name: "User", code });
 };
 
 export const sendPasswordResetLink = async (

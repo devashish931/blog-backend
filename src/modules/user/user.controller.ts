@@ -11,6 +11,7 @@ import {
   userListService,
 } from "./user.services";
 import { transformUserListData } from "@shared/transform";
+import { setAuthTokens } from "@shared/utils";
 
 export const changePasswordController: RequestHandler = async (
   req,
@@ -21,11 +22,16 @@ export const changePasswordController: RequestHandler = async (
     const userId = req.userId || "";
     const jwtData = req.jwtData || null;
 
-    const data = await changePasswordService(req.body, userId, jwtData);
+    const { accessToken, refreshToken } = await changePasswordService(
+      req.body,
+      userId,
+      jwtData,
+    );
+    setAuthTokens(res, { accessToken, refreshToken });
 
     res.status(StatusCodes.OK).json({
       success: true,
-      data,
+      data: {},
       message: "Password changed successfully",
     });
   } catch (error) {

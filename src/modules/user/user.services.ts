@@ -10,7 +10,7 @@ import { IUser } from "@shared/types/auth";
 import BlogsModel from "@db/models/blogs.model";
 import { BLOG_STATUS, Collections } from "@shared/enums";
 import { deleteFileService } from "@modules/upload/upload.services";
-import { HydratedDocument, QueryFilter } from "mongoose";
+import { QueryFilter } from "mongoose";
 import ReportedModel from "@db/models/reported.model";
 
 export const changePasswordService = async (
@@ -35,7 +35,7 @@ export const changePasswordService = async (
     { userId, jti: crypto.randomUUID() },
     AppConfigs.JWT_SECRET,
     {
-      expiresIn: "30D",
+      expiresIn: "7D",
     },
   );
   user.refreshTokenHash = refreshToken;
@@ -47,7 +47,7 @@ export const changePasswordService = async (
     { userId, email: user?.email, role: user?.role, jti: crypto.randomUUID() },
     AppConfigs.JWT_SECRET,
     {
-      expiresIn: "1h",
+      expiresIn: "7min",
     },
   );
 

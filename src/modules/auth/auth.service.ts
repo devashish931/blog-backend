@@ -28,12 +28,30 @@ import {
 
 export const registerService = async (data: TRegisterInput) => {
   try {
+    if (data?.email) {
+      const isUserEmailExists = await UsersModel.isUserExists(data.email);
+
+      if (isUserEmailExists)
+        throw new ConflictError(
+          "An account with this email address already exists.",
+        );
+    }
+
+    if (data?.username) {
+      const isUsernameExists = await UsersModel.isUserExists(data.username);
+
+      if (isUsernameExists)
+        throw new ConflictError("This username is already taken.");
+    }
     const otpFromRedis = await redisClient.get(
       `${data?.email}:${OTP_PURPOSE.EmailVerification}`,
     );
 
     if (data?.otp !== otpFromRedis) {
-      throw new ValidationError("Incorrect OTP", []);
+      throw new ValidationError(
+        "The verification code is invalid or has expired.",
+        [],
+      );
     }
     const user = new UsersModel(data);
 
@@ -42,7 +60,9 @@ export const registerService = async (data: TRegisterInput) => {
   } catch (error: any) {
     if (error instanceof AppError || MongoDB_ERROR_CODES.includes(error?.code))
       throw error;
-    throw new InternalServerError("Error registering user");
+    throw new InternalServerError(
+      "Unable to create your account. Please try again later.",
+    );
   }
 };
 
@@ -56,7 +76,7 @@ export const loginService = async (data: TLoginInput) => {
     : false;
 
   if (!user || !isPasswordValid) {
-    throw new AuthenticationError("Email or password is invalid");
+    throw new ValidationError("Email or password is invalid", []);
   }
 
   const { password, _id, ...safeUserData } = user.toObject();
@@ -70,7 +90,7 @@ export const loginService = async (data: TLoginInput) => {
     },
     AppConfigs.JWT_SECRET,
     {
-      expiresIn: "1h",
+      expiresIn: "7min",
     },
   );
 
@@ -78,7 +98,7 @@ export const loginService = async (data: TLoginInput) => {
     { userId: _id, jti: crypto.randomUUID() },
     AppConfigs.JWT_SECRET,
     {
-      expiresIn: "30D",
+      expiresIn: "7D",
     },
   );
 
@@ -102,8 +122,8 @@ export const OTPSendService = async (data: TOTPSendInput) => {
   await redisClient.set(`${email}:${purpose}`, otp, {
     expiration: { type: "EX", value: 300 },
   });
-  await sendEmailVerificationOTP(email, otp);
-  return { otp };
+  await sendEmailVerificationOTP(email, { code: otp });
+  return {};
 };
 
 export const forgotPasswordService = async (data: TForgotPasswordInput) => {
@@ -183,7 +203,7 @@ export const accessTokenRefreshService = async (
     { userId: _id, email, role, jti: crypto.randomUUID() },
     AppConfigs.JWT_SECRET,
     {
-      expiresIn: "1h",
+      expiresIn: "7min",
     },
   );
 
@@ -191,7 +211,7 @@ export const accessTokenRefreshService = async (
     { userId: _id, jti: crypto.randomUUID() },
     AppConfigs.JWT_SECRET,
     {
-      expiresIn: "30D",
+      expiresIn: "7D",
     },
   );
 

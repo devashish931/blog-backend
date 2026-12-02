@@ -10,6 +10,9 @@ import {
   resetPasswordService,
 } from "./auth.service";
 import { StatusCodes } from "http-status-codes";
+import { COOKIE_KEYS } from "@shared/enums";
+import { AuthenticationError } from "@shared/error";
+import { setAuthTokens } from "@shared/utils";
 
 export const registerController = async (
   req: Request,
@@ -34,10 +37,15 @@ export const loginController = async (
   next: NextFunction,
 ) => {
   try {
-    const user = await loginService(req.body);
-    return res
-      .status(StatusCodes.OK)
-      .json({ success: true, data: user, message: "Log in successful" });
+    const { accessToken, refreshToken, ...user } = await loginService(req.body);
+
+    setAuthTokens(res, { accessToken, refreshToken });
+
+    return res.status(StatusCodes.OK).json({
+      success: true,
+      data: user,
+      message: "Login successful",
+    });
   } catch (error) {
     return next(error);
   }
@@ -98,7 +106,20 @@ export const accessTokenRefreshController = async (
   next: NextFunction,
 ) => {
   try {
-    const data = await accessTokenRefreshService(req.body);
+    const refreshToken = req.cookies?.[COOKIE_KEYS.REFRESH_TOKEN];
+
+    if (!refreshToken) {
+      throw new AuthenticationError("Unauthorized access");
+    }
+
+    const {
+      accessToken,
+      refreshToken: newRefreshToken,
+      ...data
+    } = await accessTokenRefreshService({ refreshToken });
+
+    setAuthTokens(res, { accessToken, refreshToken });
+
     return res.status(StatusCodes.OK).json({
       success: true,
       data,
@@ -117,6 +138,7 @@ export const logoutController = async (
   try {
     const userId = req.userId || "";
     await logoutService(userId, req.jwtData || null);
+    setAuthTokens(res, { accessToken: "", refreshToken: "" });
     return res
       .status(StatusCodes.OK)
       .json({ success: true, data: null, message: "Logged out successfully" });
