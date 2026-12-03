@@ -34,7 +34,8 @@ export interface IUserMethods {
 }
 
 export interface IUserModel extends Model<IUser, {}, IUserMethods> {
-  isUserExists(email: string): Promise<boolean>;
+  isUserEmailExists(email: string): Promise<boolean>;
+  isUsernameExists(username: string): Promise<boolean>;
   isUserAdmin(userId: string): Promise<boolean>;
 }
 

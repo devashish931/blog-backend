@@ -192,6 +192,7 @@ export const setAuthTokens = (
   res.cookie(COOKIE_KEYS.ACCESS_TOKEN, accessToken, {
     httpOnly: true,
     secure: isProduction,
+    domain: AppConfigs.COOKIE_DOMAIN || undefined,
     sameSite: "lax",
     path: "/",
     maxAge: 7 * 60 * 1000,
@@ -200,6 +201,7 @@ export const setAuthTokens = (
   res.cookie(COOKIE_KEYS.REFRESH_TOKEN, refreshToken, {
     httpOnly: true,
     secure: isProduction,
+    domain: AppConfigs.COOKIE_DOMAIN || undefined,
     sameSite: "lax",
     path: "/",
     maxAge: 7 * 24 * 60 * 60 * 1000,
