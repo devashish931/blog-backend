@@ -29,7 +29,7 @@ import {
 export const registerService = async (data: TRegisterInput) => {
   try {
     if (data?.email) {
-      const isUserEmailExists = await UsersModel.isUserExists(data.email);
+      const isUserEmailExists = await UsersModel.isUserEmailExists(data.email);
 
       if (isUserEmailExists)
         throw new ConflictError(
@@ -38,7 +38,7 @@ export const registerService = async (data: TRegisterInput) => {
     }
 
     if (data?.username) {
-      const isUsernameExists = await UsersModel.isUserExists(data.username);
+      const isUsernameExists = await UsersModel.isUsernameExists(data.username);
 
       if (isUsernameExists)
         throw new ConflictError("This username is already taken.");
@@ -111,7 +111,7 @@ export const loginService = async (data: TLoginInput) => {
 export const OTPSendService = async (data: TOTPSendInput) => {
   const { email, purpose } = data || {};
 
-  const isUserExists = await UsersModel.isUserExists(email);
+  const isUserExists = await UsersModel.isUserEmailExists(email);
   if (purpose === OTP_PURPOSE.EmailVerification && isUserExists) {
     throw new ConflictError("User already exists");
   } else if (purpose === "password_reset" && !isUserExists) {

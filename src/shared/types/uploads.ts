@@ -6,5 +6,8 @@ export interface IPendingUpload {
 
 export interface IPendingUploadMethods {}
 
-export interface IPendingUploadModel
-  extends Model<IPendingUpload, {}, IPendingUploadMethods> {}
+export interface IPendingUploadModel extends Model<
+  IPendingUpload,
+  {},
+  IPendingUploadMethods
+> {}

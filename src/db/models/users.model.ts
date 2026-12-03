@@ -76,12 +76,25 @@ UserSchema.methods.isValidRefreshToken = async function (
   }
 };
 
-UserSchema.statics.isUserExists = async function (
+UserSchema.statics.isUserEmailExists = async function (
   email: string,
 ): Promise<boolean> {
   try {
     if (!email) return false;
     const user = await this.findOne({ email });
+
+    return !!user;
+  } catch (error) {
+    throw new InternalServerError("Error in checking user uniqueness");
+  }
+};
+
+UserSchema.statics.isUsernameExists = async function (
+  username: string,
+): Promise<boolean> {
+  try {
+    if (!username) return false;
+    const user = await this.findOne({ username });
 
     return !!user;
   } catch (error) {

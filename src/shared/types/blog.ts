@@ -26,6 +26,4 @@ export interface IBlogBody {
 }
 
 export type TBlogContext =
-  | { mode: "public" }
-  | { mode: "user"; userId: string }
-  | { mode: "admin" };
+  { mode: "public" } | { mode: "user"; userId: string } | { mode: "admin" };
