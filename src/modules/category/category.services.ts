@@ -1,11 +1,8 @@
 import { ICategory } from "@shared/types/category";
-import { sanitizeQuery } from "@shared/utils";
+import { generateSlug, sanitizeQuery } from "@shared/utils";
 
-import { nanoid } from "nanoid";
-import slugify from "slugify";
 import CategoryModel from "@db/models/categories.model";
-import UsersModel from "@db/models/users.model";
-import { AuthorizationError, NotFoundError } from "@shared/error";
+import { NotFoundError } from "@shared/error";
 import { QueryFilter } from "mongoose";
 
 export const getCategoriesService = async (options: Record<string, any>) => {
@@ -80,11 +77,7 @@ export const createCategoryService = async (category: ICategory) => {
   let isSlugUnique = false;
   let slug = category?.slug;
   if (!slug) {
-    slug = slugify(category.name.replace(/\//g, " "), {
-      lower: true,
-      trim: true,
-      remove: /[*+~.()'"!:@]/g,
-    });
+    slug = generateSlug(category.name);
   }
 
   while (!isSlugUnique) {
@@ -92,11 +85,7 @@ export const createCategoryService = async (category: ICategory) => {
     if (!_category) {
       isSlugUnique = true;
     } else {
-      slug = slugify(`${category.name.replace(/\//g, " ")}-${nanoid(4)}`, {
-        lower: true,
-        trim: true,
-        remove: /[*+~.()'"!:@]/g,
-      });
+      slug = generateSlug(category.name, true);
     }
   }
   return await CategoryModel.create({
