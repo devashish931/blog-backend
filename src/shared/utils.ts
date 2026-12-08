@@ -5,6 +5,8 @@ import { TDateRangeOption, TQueryOption, TSortOption } from "./types/common";
 import CategoryModel from "@db/models/categories.model";
 import { AppConfigs } from "@configs/env";
 import { Response } from "express";
+import { nanoid } from "nanoid";
+import slugify from "slugify";
 
 export const generateErrorFromMongoDBError = (
   error: any,
@@ -189,10 +191,11 @@ export const setAuthTokens = (
 ): void => {
   const isProduction = AppConfigs.NODE_ENV === "production";
 
+  const cookieDomain = AppConfigs.COOKIE_DOMAIN;
   res.cookie(COOKIE_KEYS.ACCESS_TOKEN, accessToken, {
     httpOnly: true,
     secure: isProduction,
-    domain: AppConfigs.COOKIE_DOMAIN || undefined,
+    ...(isProduction && cookieDomain ? { domain: cookieDomain } : {}),
     sameSite: "lax",
     path: "/",
     maxAge: 7 * 60 * 1000,
@@ -205,5 +208,16 @@ export const setAuthTokens = (
     sameSite: "lax",
     path: "/",
     maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+};
+
+export const generateSlug = (name: string, makeUnique = false): string => {
+  const normalizedName = name.replace(/\//g, " ").trim();
+  const suffix = makeUnique ? `-${nanoid(6)}` : "";
+
+  return slugify(`${normalizedName}${suffix}`, {
+    lower: true,
+    strict: true,
+    trim: true,
   });
 };

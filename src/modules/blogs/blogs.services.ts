@@ -2,11 +2,9 @@ import BlogsModel from "@db/models/blogs.model";
 import UsersModel from "@db/models/users.model";
 import { BLOG_STATUS, Collections } from "@shared/enums";
 import { IBlog, IBlogBody, TBlogContext } from "@shared/types/blog";
-import { resolveCategoryId, sanitizeQuery } from "@shared/utils";
+import { generateSlug, resolveCategoryId, sanitizeQuery } from "@shared/utils";
 import { AuthenticationError, ValidationError } from "@shared/error";
 import { QueryFilter, Types } from "mongoose";
-import { nanoid } from "nanoid";
-import slugify from "slugify";
 import CategoryModel from "@db/models/categories.model";
 import PendingUploadModel from "@db/models/uploads.model";
 import ReportedModel from "@db/models/reported.model";
@@ -138,22 +136,14 @@ export const getSingleBlogService = async (
 
 export const createBlogService = async (blog: IBlogBody, userId: string) => {
   let isSlugUnique = false;
-  let slug = slugify(blog.title.replace(/\//g, " "), {
-    lower: true,
-    trim: true,
-    remove: /[*+~.()'"!:@]/g,
-  });
+  let slug = generateSlug(blog.title);
 
   while (!isSlugUnique) {
     const _blog = await BlogsModel.findOne({ slug });
     if (!_blog) {
       isSlugUnique = true;
     } else {
-      slug = slugify(`${blog.title.replace(/\//g, " ")}-${nanoid(4)}`, {
-        lower: true,
-        trim: true,
-        remove: /[*+~.()'"!:@]/g,
-      });
+      slug = generateSlug(blog.title, true);
     }
   }
   const { category, ...restBlog } = blog;
@@ -261,7 +251,10 @@ export const reportBlogService = async (
 };
 
 export const deleteBlogService = async (slug: string, userId: string) => {
-  const isUserOwner = !!(await getSingleBlogService(slug));
+  const isUserOwner = !!(await getSingleBlogService(slug, {
+    mode: "user",
+    userId,
+  }));
   if (!isUserOwner) {
     throw new AuthenticationError("You are not authorized to delete this blog");
   }
